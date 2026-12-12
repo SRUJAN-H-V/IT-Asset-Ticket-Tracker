@@ -1,94 +1,145 @@
+
 from database.database import get_db_connection
 
 
 class Asset:
 
+    # =========================
+    # CREATE ASSET
+    # =========================
+
     @staticmethod
-    def create(asset_tag, asset_type, brand, model, serial_number,
-               status, purchase_date, assigned_user_id):
+    def create(
+        asset_tag,
+        asset_type,
+        brand,
+        model,
+        serial_number,
+        status,
+        purchase_date,
+        assigned_user_id
+    ):
 
         connection = get_db_connection()
 
-        query = """
-            INSERT INTO assets (
-                asset_tag,
-                asset_type,
-                brand,
-                model,
-                serial_number,
-                status,
-                purchase_date,
-                assigned_user_id
+        try:
+
+            query = """
+                INSERT INTO assets (
+                    asset_tag,
+                    asset_type,
+                    brand,
+                    model,
+                    serial_number,
+                    status,
+                    purchase_date,
+                    assigned_user_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """
+
+            cursor = connection.execute(
+                query,
+                (
+                    asset_tag,
+                    asset_type,
+                    brand,
+                    model,
+                    serial_number,
+                    status,
+                    purchase_date,
+                    assigned_user_id
+                )
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """
 
-        cursor = connection.execute(
-            query,
-            (
-                asset_tag,
-                asset_type,
-                brand,
-                model,
-                serial_number,
-                status,
-                purchase_date,
-                assigned_user_id
-            )
-        )
+            connection.commit()
 
-        connection.commit()
+            return cursor.lastrowid
 
-        asset_id = cursor.lastrowid
+        except Exception:
 
-        connection.close()
+            connection.rollback()
 
-        return asset_id
+            raise
+
+        finally:
+
+            connection.close()
+
+
+    # =========================
+    # GET ALL ASSETS + FILTERS
+    # =========================
 
     @staticmethod
     def get_all(status=None, asset_type=None, brand=None):
 
         connection = get_db_connection()
 
-        query = "SELECT * FROM assets WHERE 1=1"
-        parameters = []
+        try:
 
-        if status:
-            query += " AND status = ?"
-            parameters.append(status)
+            query = "SELECT * FROM assets WHERE 1=1"
 
-        if asset_type:
-            query += " AND asset_type = ?"
-            parameters.append(asset_type)
+            parameters = []
 
-        if brand:
-            query += " AND brand = ?"
-            parameters.append(brand)
+            if status:
 
-        query += " ORDER BY asset_id DESC"
+                query += " AND status = ?"
 
-        assets = connection.execute(
-            query,
-            parameters
-        ).fetchall()
+                parameters.append(status)
 
-        connection.close()
+            if asset_type:
 
-        return assets
+                query += " AND asset_type = ?"
+
+                parameters.append(asset_type)
+
+            if brand:
+
+                query += " AND brand = ?"
+
+                parameters.append(brand)
+
+            query += " ORDER BY asset_id DESC"
+
+            assets = connection.execute(
+                query,
+                parameters
+            ).fetchall()
+
+            return assets
+
+        finally:
+
+            connection.close()
+
+
+    # =========================
+    # GET ASSET BY ID
+    # =========================
 
     @staticmethod
     def get_by_id(asset_id):
 
         connection = get_db_connection()
 
-        asset = connection.execute(
-            "SELECT * FROM assets WHERE asset_id = ?",
-            (asset_id,)
-        ).fetchone()
+        try:
 
-        connection.close()
+            asset = connection.execute(
+                "SELECT * FROM assets WHERE asset_id = ?",
+                (asset_id,)
+            ).fetchone()
 
-        return asset
+            return asset
+
+        finally:
+
+            connection.close()
+
+
+    # =========================
+    # UPDATE ASSET
+    # =========================
 
     @staticmethod
     def update(
@@ -105,49 +156,74 @@ class Asset:
 
         connection = get_db_connection()
 
-        query = """
-            UPDATE assets
-            SET
-                asset_tag = ?,
-                asset_type = ?,
-                brand = ?,
-                model = ?,
-                serial_number = ?,
-                status = ?,
-                purchase_date = ?,
-                assigned_user_id = ?
-            WHERE asset_id = ?
-        """
+        try:
 
-        connection.execute(
-            query,
-            (
-                asset_tag,
-                asset_type,
-                brand,
-                model,
-                serial_number,
-                status,
-                purchase_date,
-                assigned_user_id,
-                asset_id
+            query = """
+                UPDATE assets
+                SET
+                    asset_tag = ?,
+                    asset_type = ?,
+                    brand = ?,
+                    model = ?,
+                    serial_number = ?,
+                    status = ?,
+                    purchase_date = ?,
+                    assigned_user_id = ?
+                WHERE asset_id = ?
+            """
+
+            connection.execute(
+                query,
+                (
+                    asset_tag,
+                    asset_type,
+                    brand,
+                    model,
+                    serial_number,
+                    status,
+                    purchase_date,
+                    assigned_user_id,
+                    asset_id
+                )
             )
-        )
 
-        connection.commit()
+            connection.commit()
 
-        connection.close()
+        except Exception:
+
+            connection.rollback()
+
+            raise
+
+        finally:
+
+            connection.close()
+
+
+    # =========================
+    # DELETE ASSET
+    # =========================
 
     @staticmethod
     def delete(asset_id):
 
         connection = get_db_connection()
 
-        connection.execute(
-            "DELETE FROM assets WHERE asset_id = ?",
-            (asset_id,)
-        )
+        try:
 
-        connection.commit()
+            connection.execute(
+                "DELETE FROM assets WHERE asset_id = ?",
+                (asset_id,)
+            )
 
-        connection.close()
+            connection.commit()
+
+        except Exception:
+
+            connection.rollback()
+
+            raise
+
+        finally:
+
+            connection.close()
