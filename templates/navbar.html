@@ -1,18 +1,55 @@
-<nav class="navbar">
+
+<nav class="navbar" aria-label="Main navigation">
 
     <div class="navbar-brand">
-        IT Asset & Ticket Tracker
+
+        <div class="brand-icon">IT</div>
+
+        <div>
+            <span class="brand-title">IT Tracker</span>
+            <span class="brand-subtitle">
+                Asset & Ticket Management
+            </span>
+        </div>
+
+    </div>
+
+    <div class="navbar-section-label">
+        WORKSPACE
     </div>
 
     <div class="navbar-links">
 
-        <a href="/dashboard">Dashboard</a>
+        {% set pages = [
+            ('/dashboard', 'Dashboard', '▦'),
+            ('/users-page', 'Users', '♙'),
+            ('/assets-page', 'Assets', '▣'),
+            ('/tickets-page', 'Tickets', '▤')
+        ] %}
 
-        <a href="/users-page">Users</a>
+        {% for path, label, symbol in pages %}
 
-        <a href="/assets-page">Assets</a>
+        <a href="{{ path }}"
+           class="nav-link {% if request.path == path %}active{% endif %}"
+           {% if request.path == path %}aria-current="page"{% endif %}>
 
-        <a href="/tickets-page">Tickets</a>
+            <span class="nav-icon" aria-hidden="true">
+                {{ symbol }}
+            </span>
+
+            <span>{{ label }}</span>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="navbar-footer">
+
+        <span class="system-dot"></span>
+
+        IT Service Management
 
     </div>
 

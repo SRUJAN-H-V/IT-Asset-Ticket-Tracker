@@ -1,3 +1,22 @@
+
+/* =========================
+   DESIGN SYSTEM
+   ========================= */
+
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --background: #f1f5f9;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --secondary-text: #64748b;
+    --border: #e2e8f0;
+    --success: #059669;
+    --danger: #dc2626;
+    --radius: 12px;
+    --sidebar-width: 240px;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -5,141 +24,515 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f6f9;
-    color: #222;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
 }
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+select {
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* =========================
+   MAIN WORKSPACE
+   ========================= */
 
 .dashboard-container {
-    width: 90%;
-    max-width: 1200px;
-    margin: auto;
-    padding: 30px 0;
+    width: calc(100% - var(--sidebar-width));
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+    padding: 32px;
 }
 
-/* Header */
+
+/* =========================
+   PAGE HEADER
+   ========================= */
 
 .dashboard-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: #1f2937;
-    color: white;
-    padding: 25px 30px;
-    border-radius: 10px;
-    margin-bottom: 30px;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding: 26px 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
 .dashboard-header h1 {
-    font-size: 28px;
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: -0.7px;
     margin-bottom: 5px;
 }
 
 .dashboard-header p {
-    color: #d1d5db;
-}
-
-.header-status {
-    background-color: #374151;
-    padding: 10px 16px;
-    border-radius: 6px;
+    color: var(--secondary-text);
     font-size: 14px;
 }
 
-/* Sections */
+.header-status {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================
+   DASHBOARD SECTIONS
+   ========================= */
 
 .dashboard-section {
     margin-bottom: 30px;
 }
 
 .dashboard-section h2 {
-    margin-bottom: 15px;
-    font-size: 22px;
+    font-size: 19px;
+    font-weight: 650;
+    margin-bottom: 18px;
 }
-
-/* Cards */
 
 .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(155px, 1fr)
+    );
+    gap: 16px;
 }
 
+
+/* =========================
+   STATISTIC CARDS
+   ========================= */
+
 .card {
-    background-color: white;
-    padding: 22px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 24px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: var(--radius);
+    box-shadow: 0 3px 10px #0f172a06;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px #0f172a0d;
 }
 
 .card h3 {
-    font-size: 15px;
-    color: #6b7280;
+    color: var(--secondary-text);
+    font-size: 13px;
+    font-weight: 600;
     margin-bottom: 12px;
 }
 
 .card p {
-    font-size: 32px;
-    font-weight: bold;
+    font-size: 34px;
+    font-weight: 750;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Reports */
+.card:has(#available-assets),
+.card:has(#resolved-tickets) {
+    border-top-color: #059669;
+}
+
+.card:has(#repair-assets),
+.card:has(#progress-tickets) {
+    border-top-color: #d97706;
+}
+
+.card:has(#assigned-assets),
+.card:has(#assigned-tickets) {
+    border-top-color: #7c3aed;
+}
+
+.card:has(#high-priority-tickets) {
+    border-top-color: #dc2626;
+}
+
+.card:has(#retired-assets),
+.card:has(#closed-tickets) {
+    border-top-color: #64748b;
+}
+
+
+/* =========================
+   REPORT CARDS
+   ========================= */
 
 .report-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
 }
 
 .report-card {
-    background-color: white;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 3px 10px #0f172a06;
+    padding: 24px;
+    margin-bottom: 24px;
+    min-width: 0;
+    overflow-x: auto;
 }
 
 .report-card h2 {
-    margin-bottom: 18px;
+    font-size: 19px;
+    font-weight: 650;
+    margin-bottom: 22px;
 }
 
-/* Tables */
+
+/* =========================
+   FORM LAYOUT
+   ========================= */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea,
+.ticket-filters input,
+.ticket-filters select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    background: #ffffff;
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-grid input:focus,
+.form-grid select:focus,
+.form-grid textarea:focus,
+.ticket-filters input:focus,
+.ticket-filters select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #2563eb18;
+}
+
+.form-grid input::placeholder,
+.form-grid textarea::placeholder,
+.ticket-filters input::placeholder {
+    color: #94a3b8;
+}
+
+.form-grid textarea {
+    grid-column: 1 / -1;
+    min-height: 100px;
+    resize: vertical;
+}
+
+
+/* =========================
+   FORM BUTTONS
+   ========================= */
+
+form button {
+    background: var(--primary);
+    color: #ffffff;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+form button:hover {
+    background: var(--primary-hover);
+}
+
+form button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+form button[type="button"] {
+    background: #e2e8f0;
+    color: #334155;
+    margin-left: 8px;
+}
+
+form button[type="button"]:hover {
+    background: #cbd5e1;
+}
+
+
+/* =========================
+   SEARCH AND FILTERS
+   ========================= */
+
+.ticket-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.ticket-filters input {
+    flex: 2 1 220px;
+}
+
+.ticket-filters select {
+    flex: 1 1 145px;
+}
+
+
+/* =========================
+   TABLES
+   ========================= */
 
 table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: auto;
 }
 
 th,
 td {
+    padding: 14px 12px;
     text-align: left;
-    padding: 12px;
-    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
 }
 
 th {
-    background-color: #f9fafb;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
-/* Footer */
+td {
+    color: #334155;
+    font-size: 13px;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* Management table widths */
+
+.report-card table:has(#users-table) {
+    min-width: 720px;
+}
+
+.report-card table:has(#assets-table) {
+    min-width: 1100px;
+}
+
+.report-card table:has(#tickets-table) {
+    min-width: 1050px;
+}
+
+table:has(#tickets-table) td:nth-child(3) {
+    min-width: 180px;
+    max-width: 300px;
+}
+
+table:has(#users-table) td:last-child,
+table:has(#assets-table) td:last-child,
+table:has(#tickets-table) td:last-child {
+    white-space: nowrap;
+}
+
+
+/* Dashboard report tables */
+
+.report-grid table {
+    min-width: 0;
+}
+
+
+/* =========================
+   STATUS AND PRIORITY BADGES
+   ========================= */
+
+.priority-badge,
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.priority-low,
+.status-closed {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.priority-medium,
+.status-in-progress,
+.status-under-repair {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.priority-high {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.priority-critical {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.status-open {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-assigned {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.status-resolved,
+.status-available {
+    background: #d1fae5;
+    color: #047857;
+}
+
+.status-retired {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+
+/* =========================
+   TABLE ACTION BUTTONS
+   ========================= */
+
+.edit-ticket-btn,
+.delete-ticket-btn {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    margin: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.edit-ticket-btn {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
+.edit-ticket-btn:hover {
+    background: #dbeafe;
+}
+
+.delete-ticket-btn {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+}
+
+.delete-ticket-btn:hover {
+    background: #ffe4e6;
+}
+
+
+/* =========================
+   SUCCESS AND ERROR MESSAGES
+   ========================= */
+
+#user-message,
+#asset-message,
+#ticket-message {
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#user-message:empty,
+#asset-message:empty,
+#ticket-message:empty {
+    display: none;
+}
+
+
+/* =========================
+   ACCESSIBILITY
+   ========================= */
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+
+/* =========================
+   FOOTER
+   ========================= */
 
 footer {
+    color: var(--secondary-text);
     text-align: center;
-    margin-top: 30px;
-    color: #6b7280;
+    padding: 15px 0;
+    font-size: 12px;
 }
 
-/* Mobile */
 
-@media (max-width: 700px) {
+/* =========================
+   RESPONSIVE LAYOUT
+   ========================= */
+
+@media (max-width: 1100px) {
 
     .dashboard-container {
-        width: 95%;
-    }
-
-    .dashboard-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 15px;
+        padding: 22px;
     }
 
     .report-grid {
@@ -147,248 +540,67 @@ footer {
     }
 }
 
-/* Forms */
+@media (max-width: 800px) {
 
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-    margin-bottom: 20px;
+    .dashboard-container {
+        width: 100%;
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    .dashboard-header {
+        padding: 20px;
+    }
 }
 
-.form-grid input,
-.form-grid select {
-    padding: 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 14px;
-}
+@media (max-width: 600px) {
 
-form button {
-    padding: 12px 20px;
-    border: none;
-    border-radius: 6px;
-    background-color: #1f2937;
-    color: white;
-    cursor: pointer;
-}
+    .dashboard-container {
+        padding: 14px;
+    }
 
-form button:hover {
-    opacity: 0.9;
-}
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
 
-#asset-message {
-    margin-top: 15px;
-}
-
-@media (max-width: 700px) {
+    .dashboard-header h1 {
+        font-size: 23px;
+    }
 
     .form-grid {
         grid-template-columns: 1fr;
     }
+
+    .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .card {
+        padding: 18px 14px;
+    }
+
+    .card p {
+        font-size: 28px;
+    }
+
+    .report-card {
+        padding: 16px;
+    }
 }
 
+@media (prefers-reduced-motion: reduce) {
 
-/* =========================
-   Ticket Table
-   ========================= */
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
 
-.report-card {
-    overflow-x: auto;
-}
-
-.report-card table {
-    width: 100%;
-    min-width: 1000px;
-    border-collapse: collapse;
-    table-layout: fixed;
-}
-
-.report-card th,
-.report-card td {
-    padding: 14px 12px;
-    text-align: left;
-    vertical-align: middle;
-    border-bottom: 1px solid #e5e7eb;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-}
-
-/* Column widths */
-
-.report-card th:nth-child(1),
-.report-card td:nth-child(1) {
-    width: 60px;
-}
-
-.report-card th:nth-child(2),
-.report-card td:nth-child(2) {
-    width: 170px;
-}
-
-.report-card th:nth-child(3),
-.report-card td:nth-child(3) {
-    width: 300px;
-}
-
-.report-card th:nth-child(4),
-.report-card td:nth-child(4) {
-    width: 100px;
-}
-
-.report-card th:nth-child(5),
-.report-card td:nth-child(5) {
-    width: 110px;
-}
-
-.report-card th:nth-child(6),
-.report-card td:nth-child(6) {
-    width: 80px;
-}
-
-.report-card th:nth-child(7),
-.report-card td:nth-child(7) {
-    width: 110px;
-}
-
-.report-card th:nth-child(8),
-.report-card td:nth-child(8) {
-    width: 80px;
-}
-
-
-/* =========================
-   Ticket Badges
-   ========================= */
-
-.priority-badge,
-.status-badge {
-    display: inline-block;
-    padding: 6px 10px;
-    border-radius: 15px;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-/* Priority */
-
-.priority-low {
-    background-color: #e5e7eb;
-}
-
-.priority-medium {
-    background-color: #fef3c7;
-}
-
-.priority-high {
-    background-color: #fed7aa;
-}
-
-.priority-critical {
-    background-color: #fecaca;
-}
-
-/* Status */
-
-.status-open {
-    background-color: #dbeafe;
-}
-
-.status-assigned {
-    background-color: #e0e7ff;
-}
-
-.status-in-progress {
-    background-color: #fef3c7;
-}
-
-.status-resolved {
-    background-color: #d1fae5;
-}
-
-.status-closed {
-    background-color: #e5e7eb;
-}
-
-/* =========================
-   Ticket Action Buttons
-   ========================= */
-
-.edit-ticket-btn,
-.delete-ticket-btn {
-    padding: 7px 10px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    margin: 2px;
-    font-size: 12px;
-}
-
-.edit-ticket-btn {
-    background-color: #e5e7eb;
-}
-
-.delete-ticket-btn {
-    background-color: #fecaca;
-}
-
-
-/* =========================
-   Ticket Actions Column
-   ========================= */
-
-.report-card table {
-    min-width: 1150px;
-}
-
-/* Actions column */
-
-.report-card th:nth-child(9),
-.report-card td:nth-child(9) {
-    width: 150px;
-    min-width: 150px;
-    text-align: center;
-    white-space: nowrap;
-}
-
-/* Keep buttons on the same line */
-
-.edit-ticket-btn,
-.delete-ticket-btn {
-    display: inline-block;
-    margin: 2px 4px;
-    padding: 8px 12px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-}
-
-
-/* =========================
-   Ticket Filters
-   ========================= */
-
-.ticket-filters {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-}
-
-.ticket-filters input,
-.ticket-filters select {
-    padding: 10px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 14px;
-}
-
-.ticket-filters input {
-    min-width: 250px;
-}
-
-.ticket-filters select {
-    min-width: 160px;
+    .card:hover {
+        transform: none;
+    }
 }
