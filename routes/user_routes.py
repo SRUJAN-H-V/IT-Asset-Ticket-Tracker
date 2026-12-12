@@ -187,7 +187,11 @@ def update_user(user_id):
             "error": "Email already exists"
         }), 409
 
+    except ValueError as error:
 
+        return jsonify({
+            "error": str(error)
+        }), 400
 # =========================
 # DELETE USER
 # =========================

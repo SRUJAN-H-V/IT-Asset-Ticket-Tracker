@@ -14,25 +14,14 @@ class User:
         connection = get_db_connection()
 
         try:
-
-            query = """
+            cursor = connection.execute(
+                """
                 INSERT INTO users (
-                    name,
-                    email,
-                    department,
-                    role
+                    name, email, department, role
                 )
                 VALUES (?, ?, ?, ?)
-            """
-
-            cursor = connection.execute(
-                query,
-                (
-                    name,
-                    email,
-                    department,
-                    role
-                )
+                """,
+                (name, email, department, role)
             )
 
             connection.commit()
@@ -40,13 +29,10 @@ class User:
             return cursor.lastrowid
 
         except Exception:
-
             connection.rollback()
-
             raise
 
         finally:
-
             connection.close()
 
 
@@ -60,18 +46,14 @@ class User:
         connection = get_db_connection()
 
         try:
-
-            users = connection.execute(
+            return connection.execute(
                 """
                 SELECT * FROM users
                 ORDER BY user_id DESC
                 """
             ).fetchall()
 
-            return users
-
         finally:
-
             connection.close()
 
 
@@ -85,8 +67,7 @@ class User:
         connection = get_db_connection()
 
         try:
-
-            user = connection.execute(
+            return connection.execute(
                 """
                 SELECT * FROM users
                 WHERE user_id = ?
@@ -94,10 +75,7 @@ class User:
                 (user_id,)
             ).fetchone()
 
-            return user
-
         finally:
-
             connection.close()
 
 
@@ -118,7 +96,44 @@ class User:
 
         try:
 
-            query = """
+            connection.execute("BEGIN IMMEDIATE")
+
+            existing_user = connection.execute(
+                """
+                SELECT role FROM users
+                WHERE user_id = ?
+                """,
+                (user_id,)
+            ).fetchone()
+
+
+            # Prevent invalid technician role changes
+            if (
+                existing_user is not None
+                and existing_user["role"] == "Technician"
+                and role != "Technician"
+            ):
+
+                assigned_tickets = connection.execute(
+                    """
+                    SELECT COUNT(*) AS count
+                    FROM tickets
+                    WHERE technician_id = ?
+                    """,
+                    (user_id,)
+                ).fetchone()["count"]
+
+                if assigned_tickets > 0:
+
+                    raise ValueError(
+                        "Cannot change technician role while "
+                        "tickets reference this technician. "
+                        "Reassign or remove those references first."
+                    )
+
+
+            connection.execute(
+                """
                 UPDATE users
                 SET
                     name = ?,
@@ -126,10 +141,7 @@ class User:
                     department = ?,
                     role = ?
                 WHERE user_id = ?
-            """
-
-            connection.execute(
-                query,
+                """,
                 (
                     name,
                     email,
@@ -142,13 +154,10 @@ class User:
             connection.commit()
 
         except Exception:
-
             connection.rollback()
-
             raise
 
         finally:
-
             connection.close()
 
 
@@ -163,6 +172,45 @@ class User:
 
         try:
 
+            # Release assigned assets
+            connection.execute(
+                """
+                UPDATE assets
+                SET
+                    status = CASE
+                        WHEN status = 'Assigned'
+                        THEN 'Available'
+                        ELSE status
+                    END,
+                    assigned_user_id = NULL
+                WHERE assigned_user_id = ?
+                """,
+                (user_id,)
+            )
+
+
+            # Reopen tickets assigned to this technician
+            connection.execute(
+                """
+                UPDATE tickets
+                SET
+                    status = CASE
+                        WHEN status IN (
+                            'Assigned',
+                            'In Progress'
+                        )
+                        THEN 'Open'
+                        ELSE status
+                    END,
+                    technician_id = NULL,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE technician_id = ?
+                """,
+                (user_id,)
+            )
+
+
+            # Delete the user
             connection.execute(
                 """
                 DELETE FROM users
@@ -174,11 +222,8 @@ class User:
             connection.commit()
 
         except Exception:
-
             connection.rollback()
-
             raise
 
         finally:
-
             connection.close()

@@ -1,99 +1,205 @@
+
+// =========================
+// DISPLAY DASHBOARD MESSAGE
+// =========================
+
+function showDashboardMessage(message) {
+
+    const element = document.getElementById(
+        "dashboard-message"
+    );
+
+    element.textContent = message;
+
+    element.hidden = !message;
+}
+
+
+// =========================
+// UPDATE STATISTIC
+// =========================
+
+function updateStatistic(elementId, value) {
+
+    const element = document.getElementById(elementId);
+
+    if (element) {
+
+        element.textContent = value ?? 0;
+
+    }
+}
+
+
+// =========================
+// DISPLAY REPORT TABLE
+// =========================
+
+function displayReport(tableId, data) {
+
+    const table = document.getElementById(tableId);
+
+    table.replaceChildren();
+
+    const entries = Object.entries(data || {});
+
+
+    // Empty table message
+    if (entries.length === 0) {
+
+        const row = document.createElement("tr");
+
+        const cell = document.createElement("td");
+
+        cell.colSpan = 2;
+
+        cell.textContent = "No records available";
+
+        cell.style.textAlign = "center";
+
+        row.appendChild(cell);
+
+        table.appendChild(row);
+
+        return;
+    }
+
+
+    // Safely render report values
+    entries.forEach(function(entry) {
+
+        const [name, count] = entry;
+
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+
+        const countCell = document.createElement("td");
+
+
+        nameCell.textContent = name;
+
+        countCell.textContent = count;
+
+
+        row.appendChild(nameCell);
+
+        row.appendChild(countCell);
+
+        table.appendChild(row);
+
+    });
+}
+
+
+// =========================
+// LOAD DASHBOARD
+// =========================
+
 async function loadDashboard() {
 
     try {
+
+        showDashboardMessage("");
+
 
         const response = await fetch("/api/dashboard");
 
         const data = await response.json();
 
-        // =========================
-        // Asset statistics
-        // =========================
 
-        document.getElementById("total-assets").textContent =
-            data.assets.total;
+        if (!response.ok) {
 
-        document.getElementById("assigned-assets").textContent =
-            data.assets.assigned;
-
-        document.getElementById("available-assets").textContent =
-            data.assets.available;
-
-        document.getElementById("repair-assets").textContent =
-            data.assets.under_repair;
-
-        document.getElementById("retired-assets").textContent =
-            data.assets.retired;
-
-
-        // =========================
-        // Ticket statistics
-        // =========================
-
-        document.getElementById("total-tickets").textContent =
-            data.tickets.total;
-
-        document.getElementById("open-tickets").textContent =
-            data.tickets.open;
-
-        document.getElementById("assigned-tickets").textContent =
-            data.tickets.assigned;
-
-        document.getElementById("progress-tickets").textContent =
-            data.tickets.in_progress;
-
-        document.getElementById("resolved-tickets").textContent =
-            data.tickets.resolved;
-
-        document.getElementById("closed-tickets").textContent =
-            data.tickets.closed;
-
-        document.getElementById("high-priority-tickets").textContent =
-            data.tickets.high_priority;
-
-
-        // =========================
-        // Assets by type
-        // =========================
-
-        const assetTable =
-            document.getElementById("asset-type-table");
-
-        assetTable.innerHTML = "";
-
-        for (const type in data.assets.by_type) {
-
-            const row = document.createElement("tr");
-
-            row.innerHTML = `
-                <td>${type}</td>
-                <td>${data.assets.by_type[type]}</td>
-            `;
-
-            assetTable.appendChild(row);
+            throw new Error(
+                data.error || "Failed to load dashboard"
+            );
         }
 
 
         // =========================
-        // Tickets by department
+        // ASSET STATISTICS
         // =========================
 
-        const departmentTable =
-            document.getElementById("department-table");
+        updateStatistic(
+            "total-assets",
+            data.assets.total
+        );
 
-        departmentTable.innerHTML = "";
+        updateStatistic(
+            "assigned-assets",
+            data.assets.assigned
+        );
 
-        for (const department in data.tickets.by_department) {
+        updateStatistic(
+            "available-assets",
+            data.assets.available
+        );
 
-            const row = document.createElement("tr");
+        updateStatistic(
+            "repair-assets",
+            data.assets.under_repair
+        );
 
-            row.innerHTML = `
-                <td>${department}</td>
-                <td>${data.tickets.by_department[department]}</td>
-            `;
+        updateStatistic(
+            "retired-assets",
+            data.assets.retired
+        );
 
-            departmentTable.appendChild(row);
-        }
+
+        // =========================
+        // TICKET STATISTICS
+        // =========================
+
+        updateStatistic(
+            "total-tickets",
+            data.tickets.total
+        );
+
+        updateStatistic(
+            "open-tickets",
+            data.tickets.open
+        );
+
+        updateStatistic(
+            "assigned-tickets",
+            data.tickets.assigned
+        );
+
+        updateStatistic(
+            "progress-tickets",
+            data.tickets.in_progress
+        );
+
+        updateStatistic(
+            "resolved-tickets",
+            data.tickets.resolved
+        );
+
+        updateStatistic(
+            "closed-tickets",
+            data.tickets.closed
+        );
+
+        updateStatistic(
+            "high-priority-tickets",
+            data.tickets.high_priority
+        );
+
+
+        // =========================
+        // REPORT TABLES
+        // =========================
+
+        displayReport(
+            "asset-type-table",
+            data.assets.by_type
+        );
+
+        displayReport(
+            "department-table",
+            data.tickets.by_department
+        );
+
 
     } catch (error) {
 
@@ -102,9 +208,17 @@ async function loadDashboard() {
             error
         );
 
+        showDashboardMessage(
+            "Unable to load dashboard statistics. " +
+            "Please refresh the page and try again."
+        );
+
     }
 }
 
 
-// Load dashboard when page opens
+// =========================
+// INITIAL PAGE LOAD
+// =========================
+
 loadDashboard();
