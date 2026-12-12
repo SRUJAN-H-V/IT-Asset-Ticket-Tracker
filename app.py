@@ -19,6 +19,7 @@ from routes.user_routes import user_routes
 from routes.asset_routes import asset_routes
 from routes.ticket_routes import ticket_routes
 from routes.dashboard_routes import dashboard_routes
+from routes.workspace_routes import workspace_routes
 
 from routes.auth_routes import (
     auth_routes,
@@ -52,7 +53,9 @@ app.config.update(
 
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
 
-    SESSION_REFRESH_EACH_REQUEST=False
+    SESSION_REFRESH_EACH_REQUEST=False,
+
+    MAX_CONTENT_LENGTH=1024 * 1024
 
 )
 
@@ -62,14 +65,11 @@ app.config.update(
 # =========================
 
 app.register_blueprint(auth_routes)
-
 app.register_blueprint(user_routes)
-
 app.register_blueprint(asset_routes)
-
 app.register_blueprint(ticket_routes)
-
 app.register_blueprint(dashboard_routes)
+app.register_blueprint(workspace_routes)
 
 
 # =========================
@@ -80,7 +80,7 @@ app.jinja_env.globals["csrf_token"] = csrf_token
 
 
 # =========================
-# AUTHENTICATION GATE
+# AUTHENTICATION AND RBAC
 # =========================
 
 @app.before_request
@@ -105,12 +105,16 @@ def protect_application():
 
 
     is_webpage = (
-        request.path == "/"
-        or request.path == "/dashboard"
+        request.path in (
+            "/",
+            "/dashboard",
+            "/workspace"
+        )
         or request.path.endswith("-page")
     )
 
 
+    # Authentication
     if g.current_user is None:
 
         if is_webpage:
@@ -122,7 +126,7 @@ def protect_application():
         }), 401
 
 
-    # Protect state-changing requests
+    # CSRF protection
     if request.method in (
         "POST",
         "PUT",
@@ -137,26 +141,135 @@ def protect_application():
             }), 400
 
 
-    # Allow authenticated account information and logout
+    # Shared authenticated endpoints
     if request.endpoint in (
         "auth_routes.logout",
-        "auth_routes.current_user"
+        "auth_routes.current_user",
+        "home"
     ):
 
         return None
 
 
-    # Temporary Admin-only access during Batch 1.
-    # Technician and Employee permissions will be
-    # implemented in the next batch.
-    if g.current_user["role"] != "Admin":
+    role = g.current_user["role"]
 
+
+    # =========================
+    # ADMIN PERMISSIONS
+    # =========================
+
+    if role == "Admin":
+
+        # Personal workspace APIs are intended
+        # for Employee and Technician accounts.
+        if (
+            request.blueprint == "workspace_routes"
+            and request.endpoint !=
+                "workspace_routes.workspace_page"
+        ):
+
+            return jsonify({
+                "error": "Use administrator APIs"
+            }), 403
+
+
+        # Prevent accidental self-deletion or
+        # removal of one's own administrator role.
+        if request.endpoint in (
+            "user_routes.delete_user",
+            "user_routes.update_user"
+        ):
+
+            target_id = (
+                request.view_args or {}
+            ).get("user_id")
+
+            if target_id == g.current_user["user_id"]:
+
+                if request.method == "DELETE":
+
+                    return jsonify({
+                        "error": (
+                            "You cannot delete "
+                            "your own administrator account"
+                        )
+                    }), 403
+
+                if request.method == "PUT":
+
+                    data = request.get_json(
+                        silent=True
+                    )
+
+                    if (
+                        isinstance(data, dict)
+                        and "role" in data
+                        and data["role"] != "Admin"
+                    ):
+
+                        return jsonify({
+                            "error": (
+                                "You cannot remove your "
+                                "own administrator role"
+                            )
+                        }), 403
+
+        return None
+
+
+    # =========================
+    # EMPLOYEE AND TECHNICIAN
+    # =========================
+
+    if role in ("Employee", "Technician"):
+
+        if request.blueprint == "workspace_routes":
+
+            return None
+
+
+        # Redirect restricted webpages
+        # to the personal workspace.
+        if is_webpage and request.method == "GET":
+
+            return redirect("/workspace")
+
+
+        # Reject all administrator API requests.
         return jsonify({
-            "error": "Access restricted to administrators"
+            "error": "You do not have permission"
         }), 403
 
 
-    return None
+    return jsonify({
+        "error": "Access denied"
+    }), 403
+
+
+# =========================
+# SECURITY RESPONSE HEADERS
+# =========================
+
+@app.after_request
+def security_headers(response):
+
+    response.headers["X-Content-Type-Options"] = (
+        "nosniff"
+    )
+
+    response.headers["X-Frame-Options"] = "DENY"
+
+    response.headers["Referrer-Policy"] = (
+        "same-origin"
+    )
+
+    if request.endpoint != "static":
+
+        response.headers["Cache-Control"] = (
+            "no-store"
+        )
+
+    return response
 
 
 # =========================
@@ -174,7 +287,10 @@ def handle_database_operational_error(error):
     if "locked" in str(error).lower():
 
         return jsonify({
-            "error": "Database is temporarily busy. Please try again."
+            "error": (
+                "Database is temporarily busy. "
+                "Please try again."
+            )
         }), 503
 
     return jsonify({
@@ -202,7 +318,11 @@ def handle_database_error(error):
 @app.route("/")
 def home():
 
-    return redirect("/dashboard")
+    if g.current_user["role"] == "Admin":
+
+        return redirect("/dashboard")
+
+    return redirect("/workspace")
 
 
 # =========================

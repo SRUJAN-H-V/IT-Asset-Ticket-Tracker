@@ -1,0 +1,135 @@
+
+/* =========================
+   PERSONAL WORKSPACE
+   ========================= */
+
+.workspace-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.workspace-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.workspace-field input,
+.workspace-field select,
+.workspace-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+}
+
+.workspace-field textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.workspace-field input:focus,
+.workspace-field select:focus,
+.workspace-field textarea:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+
+/* =========================
+   SUCCESS AND ERROR MESSAGES
+   ========================= */
+
+.workspace-success,
+.workspace-error {
+    padding: 15px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.workspace-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.workspace-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+
+/* =========================
+   WORKSPACE TABLES
+   ========================= */
+
+.workspace-table {
+    width: 100%;
+    min-width: 650px;
+}
+
+.workspace-table td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.empty-workspace {
+    text-align: center;
+    padding: 28px !important;
+    color: #64748b;
+}
+
+
+/* =========================
+   TECHNICIAN ACTIONS
+   ========================= */
+
+.work-action,
+#submit-personal-ticket {
+    background: #2563eb;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.work-action:hover,
+#submit-personal-ticket:hover {
+    background: #1d4ed8;
+}
+
+.resolve-action {
+    background: #059669;
+}
+
+.resolve-action:hover {
+    background: #047857;
+}
+
+.work-action:disabled,
+#submit-personal-ticket:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.completed-label {
+    font-size: 12px;
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+
+    #submit-personal-ticket {
+        width: 100%;
+    }
+}

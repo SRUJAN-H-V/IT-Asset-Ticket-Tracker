@@ -17,18 +17,33 @@
 
     </div>
 
+
     <div class="navbar-section-label">
+
         WORKSPACE
+
     </div>
+
 
     <div class="navbar-links">
 
-        {% set pages = [
-            ('/dashboard', 'Dashboard', '▦'),
-            ('/users-page', 'Users', '♙'),
-            ('/assets-page', 'Assets', '▣'),
-            ('/tickets-page', 'Tickets', '▤')
-        ] %}
+        {% if g.current_user.role == "Admin" %}
+
+            {% set pages = [
+                ('/dashboard', 'Dashboard', '▦'),
+                ('/users-page', 'Users', '♙'),
+                ('/assets-page', 'Assets', '▣'),
+                ('/tickets-page', 'Tickets', '▤')
+            ] %}
+
+        {% else %}
+
+            {% set pages = [
+                ('/workspace', 'My Workspace', '▦')
+            ] %}
+
+        {% endif %}
+
 
         {% for path, label, symbol in pages %}
 
@@ -50,6 +65,7 @@
 
     </div>
 
+
     <div class="navbar-footer">
 
         <div class="account-panel">
@@ -70,6 +86,7 @@
 
         </div>
 
+
         <form action="/logout" method="POST">
 
             <input type="hidden"
@@ -88,6 +105,7 @@
 
 </nav>
 
-<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="csrf-token"
+      content="{{ csrf_token() }}">
 
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>

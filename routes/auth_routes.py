@@ -85,7 +85,7 @@ def login():
 
         if g.current_user:
 
-            return redirect("/dashboard")
+            return redirect("/")
 
         return render_template("login.html")
 
@@ -143,7 +143,7 @@ def login():
 
     csrf_token()
 
-    return redirect("/dashboard")
+    return redirect("/")
 
 
 # =========================

@@ -1,0 +1,520 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Workspace | IT Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/navbar.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/workspace.css') }}">
+
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <main class="dashboard-container">
+
+        <!-- HEADER -->
+
+        <header class="dashboard-header">
+
+            <div>
+
+                <h1>Welcome, {{ g.current_user.name }}</h1>
+
+                <p>
+                    {{ g.current_user.role }} Workspace
+                    · {{ g.current_user.department }}
+                </p>
+
+            </div>
+
+        </header>
+
+
+        <!-- PERSONAL STATISTICS -->
+
+        <section class="dashboard-section">
+
+            <h2>My Overview</h2>
+
+            <div class="card-grid">
+
+                <div class="card">
+
+                    <h3>My Assets</h3>
+
+                    <p>{{ statistics.assets }}</p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>My Tickets</h3>
+
+                    <p>{{ statistics.submitted }}</p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Active Tickets</h3>
+
+                    <p>{{ statistics.active }}</p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Resolved Tickets</h3>
+
+                    <p>{{ statistics.resolved }}</p>
+
+                </div>
+
+                {% if g.current_user.role == "Technician" %}
+
+                <div class="card">
+
+                    <h3>Assigned Work</h3>
+
+                    <p>{{ statistics.assigned }}</p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Pending Work</h3>
+
+                    <p>{{ statistics.pending_work }}</p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- MESSAGE -->
+
+        <p id="workspace-message"
+           role="status"
+           hidden>
+        </p>
+
+
+        <!-- CREATE TICKET -->
+
+        <section class="report-card">
+
+            <h2>Raise a Support Ticket</h2>
+
+            <form id="personal-ticket-form">
+
+                <div class="form-grid">
+
+                    <div class="workspace-field">
+
+                        <label for="title">
+                            Ticket Title
+                        </label>
+
+                        <input type="text"
+                               id="title"
+                               maxlength="150"
+                               placeholder="Enter ticket title"
+                               required>
+
+                    </div>
+
+                    <div class="workspace-field">
+
+                        <label for="priority">
+                            Priority
+                        </label>
+
+                        <select id="priority">
+
+                            <option value="Low">Low</option>
+
+                            <option value="Medium" selected>
+                                Medium
+                            </option>
+
+                            <option value="High">High</option>
+
+                            <option value="Critical">
+                                Critical
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="workspace-field">
+
+                        <label for="asset_id">
+                            Related Asset
+                        </label>
+
+                        <select id="asset_id">
+
+                            <option value="">
+                                No related asset
+                            </option>
+
+                            {% for asset in assets %}
+
+                            <option value="{{ asset.asset_id }}">
+
+                                {{ asset.asset_tag }}
+                                - {{ asset.asset_type }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="workspace-field">
+
+                    <label for="description">
+                        Description
+                    </label>
+
+                    <textarea id="description"
+                              maxlength="5000"
+                              placeholder="Describe the issue..."
+                              required></textarea>
+
+                </div>
+
+                <button type="submit"
+                        id="submit-personal-ticket">
+
+                    Submit Ticket
+
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- PERSONAL ASSETS -->
+
+        <section class="report-card">
+
+            <h2>My Assigned Assets</h2>
+
+            <table class="workspace-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Asset Tag</th>
+
+                        <th>Type</th>
+
+                        <th>Brand</th>
+
+                        <th>Model</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for asset in assets %}
+
+                    <tr>
+
+                        <td>{{ asset.asset_tag }}</td>
+
+                        <td>{{ asset.asset_type }}</td>
+
+                        <td>{{ asset.brand }}</td>
+
+                        <td>{{ asset.model or "-" }}</td>
+
+                        <td>
+
+                            <span class="status-badge status-{{ asset.status | lower | replace(' ', '-') }}">
+
+                                {{ asset.status }}
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="5"
+                            class="empty-workspace">
+
+                            No assets assigned to you.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- PERSONAL TICKETS -->
+
+        <section class="report-card">
+
+            <h2>My Submitted Tickets</h2>
+
+            <table class="workspace-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Title</th>
+
+                        <th>Priority</th>
+
+                        <th>Status</th>
+
+                        <th>Technician</th>
+
+                        <th>Asset</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in submitted_tickets %}
+
+                    <tr>
+
+                        <td>#{{ ticket.ticket_id }}</td>
+
+                        <td>{{ ticket.title }}</td>
+
+                        <td>
+
+                            <span class="priority-badge priority-{{ ticket.priority | lower }}">
+
+                                {{ ticket.priority }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="status-badge status-{{ ticket.status | lower | replace(' ', '-') }}">
+
+                                {{ ticket.status }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ ticket.technician_name or "Not Assigned" }}
+
+                        </td>
+
+                        <td>{{ ticket.asset_tag or "-" }}</td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="6"
+                            class="empty-workspace">
+
+                            No tickets submitted yet.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- TECHNICIAN WORKSPACE -->
+
+        {% if g.current_user.role == "Technician" %}
+
+        <section class="report-card">
+
+            <h2>Tickets Assigned to Me</h2>
+
+            <table class="workspace-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Title</th>
+
+                        <th>Description</th>
+
+                        <th>Reporter</th>
+
+                        <th>Priority</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in assigned_tickets %}
+
+                    <tr>
+
+                        <td>#{{ ticket.ticket_id }}</td>
+
+                        <td>{{ ticket.title }}</td>
+
+                        <td>{{ ticket.description }}</td>
+
+                        <td>{{ ticket.reporter_name }}</td>
+
+                        <td>
+
+                            <span class="priority-badge priority-{{ ticket.priority | lower }}">
+
+                                {{ ticket.priority }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="status-badge status-{{ ticket.status | lower | replace(' ', '-') }}">
+
+                                {{ ticket.status }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if ticket.status == "Assigned" %}
+
+                            <button type="button"
+                                    class="work-action"
+                                    data-ticket-id="{{ ticket.ticket_id }}"
+                                    data-status="In Progress">
+
+                                Start Work
+
+                            </button>
+
+                            {% elif ticket.status == "In Progress" %}
+
+                            <button type="button"
+                                    class="work-action resolve-action"
+                                    data-ticket-id="{{ ticket.ticket_id }}"
+                                    data-status="Resolved">
+
+                                Resolve
+
+                            </button>
+
+                            {% else %}
+
+                            <span class="completed-label">
+                                No action available
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="7"
+                            class="empty-workspace">
+
+                            No tickets assigned to you.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+        {% endif %}
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/workspace.js') }}"></script>
+
+</body>
+
+</html>
