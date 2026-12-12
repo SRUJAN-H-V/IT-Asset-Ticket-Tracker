@@ -1,7 +1,12 @@
+
 from database.database import get_db_connection
 
 
 class Ticket:
+
+    # =========================
+    # CREATE TICKET
+    # =========================
 
     @staticmethod
     def create(
@@ -16,84 +21,135 @@ class Ticket:
 
         connection = get_db_connection()
 
-        query = """
-            INSERT INTO tickets (
-                title,
-                description,
-                priority,
-                status,
-                user_id,
-                asset_id,
-                technician_id
+        try:
+
+            query = """
+                INSERT INTO tickets (
+                    title,
+                    description,
+                    priority,
+                    status,
+                    user_id,
+                    asset_id,
+                    technician_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """
+
+            cursor = connection.execute(
+                query,
+                (
+                    title,
+                    description,
+                    priority,
+                    status,
+                    user_id,
+                    asset_id,
+                    technician_id
+                )
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """
 
-        cursor = connection.execute(
-            query,
-            (
-                title,
-                description,
-                priority,
-                status,
-                user_id,
-                asset_id,
-                technician_id
-            )
-        )
+            connection.commit()
 
-        connection.commit()
+            return cursor.lastrowid
 
-        ticket_id = cursor.lastrowid
+        except Exception:
 
-        connection.close()
+            connection.rollback()
 
-        return ticket_id
+            raise
+
+        finally:
+
+            connection.close()
+
+
+    # =========================
+    # GET ALL TICKETS + FILTERS
+    # =========================
 
     @staticmethod
-    def get_all(status=None, priority=None, user_id=None): 
+    def get_all(
+        status=None,
+        priority=None,
+        user_id=None
+    ):
 
         connection = get_db_connection()
 
-        query = "SELECT * FROM tickets WHERE 1=1"
-        parameters = []
+        try:
 
-        if status:
-            query += " AND status = ?"
-            parameters.append(status)
+            query = "SELECT * FROM tickets WHERE 1=1"
 
-        if priority:
-            query += " AND priority = ?"
-            parameters.append(priority)
+            parameters = []
 
-        if user_id:
-            query += " AND user_id = ?"
-            parameters.append(user_id)
 
-        query += " ORDER BY ticket_id DESC"
+            if status:
 
-        tickets = connection.execute(
-            query,
-            parameters
-        ).fetchall()
+                query += " AND status = ?"
 
-        connection.close()
+                parameters.append(status)
 
-        return tickets
+
+            if priority:
+
+                query += " AND priority = ?"
+
+                parameters.append(priority)
+
+
+            if user_id:
+
+                query += " AND user_id = ?"
+
+                parameters.append(user_id)
+
+
+            query += " ORDER BY ticket_id DESC"
+
+
+            tickets = connection.execute(
+                query,
+                parameters
+            ).fetchall()
+
+
+            return tickets
+
+        finally:
+
+            connection.close()
+
+
+    # =========================
+    # GET TICKET BY ID
+    # =========================
 
     @staticmethod
     def get_by_id(ticket_id):
 
         connection = get_db_connection()
 
-        ticket = connection.execute(
-            "SELECT * FROM tickets WHERE ticket_id = ?",
-            (ticket_id,)
-        ).fetchone()
+        try:
 
-        connection.close()
+            ticket = connection.execute(
+                """
+                SELECT * FROM tickets
+                WHERE ticket_id = ?
+                """,
+                (ticket_id,)
+            ).fetchone()
 
-        return ticket
+            return ticket
+
+        finally:
+
+            connection.close()
+
+
+    # =========================
+    # UPDATE TICKET
+    # =========================
 
     @staticmethod
     def update(
@@ -109,48 +165,76 @@ class Ticket:
 
         connection = get_db_connection()
 
-        query = """
-            UPDATE tickets
-            SET
-                title = ?,
-                description = ?,
-                priority = ?,
-                status = ?,
-                user_id = ?,
-                asset_id = ?,
-                technician_id = ?,
-                updated_at = CURRENT_TIMESTAMP
-            WHERE ticket_id = ?
-        """
+        try:
 
-        connection.execute(
-            query,
-            (
-                title,
-                description,
-                priority,
-                status,
-                user_id,
-                asset_id,
-                technician_id,
-                ticket_id
+            query = """
+                UPDATE tickets
+                SET
+                    title = ?,
+                    description = ?,
+                    priority = ?,
+                    status = ?,
+                    user_id = ?,
+                    asset_id = ?,
+                    technician_id = ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE ticket_id = ?
+            """
+
+            connection.execute(
+                query,
+                (
+                    title,
+                    description,
+                    priority,
+                    status,
+                    user_id,
+                    asset_id,
+                    technician_id,
+                    ticket_id
+                )
             )
-        )
 
-        connection.commit()
+            connection.commit()
 
-        connection.close()
+        except Exception:
+
+            connection.rollback()
+
+            raise
+
+        finally:
+
+            connection.close()
+
+
+    # =========================
+    # DELETE TICKET
+    # =========================
 
     @staticmethod
     def delete(ticket_id):
 
         connection = get_db_connection()
 
-        connection.execute(
-            "DELETE FROM tickets WHERE ticket_id = ?",
-            (ticket_id,)
-        )
+        try:
 
-        connection.commit()
+            connection.execute(
+                """
+                DELETE FROM tickets
+                WHERE ticket_id = ?
+                """,
+                (ticket_id,)
+            )
 
-        connection.close()
+            connection.commit()
+
+        except Exception:
+
+            connection.rollback()
+
+            raise
+
+        finally:
+
+            connection.close()
