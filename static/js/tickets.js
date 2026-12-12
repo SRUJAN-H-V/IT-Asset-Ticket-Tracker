@@ -1,4 +1,208 @@
+
+// =========================
+// GLOBAL VARIABLES
+// =========================
+
 let allTickets = [];
+let allUsers = [];
+let allAssets = [];
+
+const ticketForm = document.getElementById("ticket-form");
+const ticketMessage = document.getElementById("ticket-message");
+
+
+// =========================
+// DISPLAY MESSAGE
+// =========================
+
+function showMessage(message, isError = false) {
+
+    ticketMessage.textContent = message;
+
+    ticketMessage.style.color = isError
+        ? "#dc2626"
+        : "#15803d";
+}
+
+
+// =========================
+// API REQUEST
+// =========================
+
+async function apiRequest(url, options = {}) {
+
+    const response = await fetch(url, options);
+
+    const data = await response.json();
+
+    if (!response.ok) {
+
+        throw new Error(
+            data.error || "Request failed"
+        );
+    }
+
+    return data;
+}
+
+
+// =========================
+// LOAD RELATED DATA
+// =========================
+
+async function loadRelatedData() {
+
+    const [users, assets] = await Promise.all([
+
+        apiRequest("/users"),
+
+        apiRequest("/assets")
+
+    ]);
+
+    allUsers = users;
+    allAssets = assets;
+
+    populateDropdowns();
+}
+
+
+// =========================
+// POPULATE DROPDOWNS
+// =========================
+
+function populateDropdowns() {
+
+    const userSelect =
+        document.getElementById("user_id");
+
+    const assetSelect =
+        document.getElementById("asset_id");
+
+    const technicianSelect =
+        document.getElementById("technician_id");
+
+    const selectedUser = userSelect.value;
+    const selectedAsset = assetSelect.value;
+    const selectedTechnician = technicianSelect.value;
+
+
+    userSelect.replaceChildren(
+        new Option("Select User", "")
+    );
+
+    assetSelect.replaceChildren(
+        new Option("No Asset", "")
+    );
+
+    technicianSelect.replaceChildren(
+        new Option("Not Assigned", "")
+    );
+
+
+    allUsers.forEach(function(user) {
+
+        userSelect.appendChild(
+
+            new Option(
+                `${user.name} - ${user.department}`,
+                user.user_id
+            )
+
+        );
+
+
+        if (user.role === "Technician") {
+
+            technicianSelect.appendChild(
+
+                new Option(
+                    `${user.name} - ${user.department}`,
+                    user.user_id
+                )
+
+            );
+        }
+
+    });
+
+
+    allAssets.forEach(function(asset) {
+
+        assetSelect.appendChild(
+
+            new Option(
+                `${asset.asset_tag} - ${asset.asset_type} - ${asset.brand}`,
+                asset.asset_id
+            )
+
+        );
+
+    });
+
+
+    userSelect.value = selectedUser;
+    assetSelect.value = selectedAsset;
+    technicianSelect.value = selectedTechnician;
+
+    if (userSelect.selectedIndex === -1) {
+        userSelect.value = "";
+    }
+
+    if (assetSelect.selectedIndex === -1) {
+        assetSelect.value = "";
+    }
+
+    if (technicianSelect.selectedIndex === -1) {
+        technicianSelect.value = "";
+    }
+}
+
+
+// =========================
+// GET USER NAME
+// =========================
+
+function getUserName(userId) {
+
+    if (userId === null || userId === undefined) {
+
+        return "Not Assigned";
+    }
+
+    const user = allUsers.find(
+
+        user => Number(user.user_id) === Number(userId)
+
+    );
+
+    return user
+        ? user.name
+        : `User #${userId}`;
+}
+
+
+// =========================
+// GET ASSET NAME
+// =========================
+
+function getAssetName(assetId) {
+
+    if (assetId === null || assetId === undefined) {
+
+        return "No Asset";
+    }
+
+    const asset = allAssets.find(
+
+        asset => Number(asset.asset_id) === Number(assetId)
+
+    );
+
+    return asset
+        ? `${asset.asset_tag} - ${asset.asset_type}`
+        : `Asset #${assetId}`;
+}
 
 
 // =========================
@@ -9,31 +213,51 @@ async function loadTickets() {
 
     try {
 
-        const response = await fetch("/tickets");
+        allTickets = await apiRequest("/tickets");
 
-        const tickets = await response.json();
-
-        if (!response.ok) {
-
-            console.error(
-                tickets.error || "Failed to load tickets"
-            );
-
-            return;
-        }
-
-        allTickets = tickets;
-
-        displayTickets(allTickets);
+        filterTickets();
 
     } catch (error) {
 
-        console.error(
-            "Error loading tickets:",
-            error
-        );
+        showMessage(error.message, true);
 
+        console.error("Error loading tickets:", error);
     }
+}
+
+
+// =========================
+// CREATE TABLE CELL
+// =========================
+
+function createCell(value) {
+
+    const cell = document.createElement("td");
+
+    cell.textContent = value ?? "-";
+
+    return cell;
+}
+
+
+// =========================
+// CREATE BADGE CELL
+// =========================
+
+function createBadgeCell(value, type) {
+
+    const cell = document.createElement("td");
+
+    const badge = document.createElement("span");
+
+    badge.textContent = value;
+
+    badge.className =
+        `${type}-badge ${type}-${value.toLowerCase().replace(/\s+/g, "-")}`;
+
+    cell.appendChild(badge);
+
+    return cell;
 }
 
 
@@ -43,9 +267,27 @@ async function loadTickets() {
 
 function displayTickets(tickets) {
 
-    const table = document.getElementById("tickets-table");
+    const table =
+        document.getElementById("tickets-table");
 
-    table.innerHTML = "";
+    table.replaceChildren();
+
+
+    if (tickets.length === 0) {
+
+        const row = document.createElement("tr");
+
+        const cell = createCell("No tickets found");
+
+        cell.colSpan = 9;
+
+        cell.style.textAlign = "center";
+
+        row.appendChild(cell);
+        table.appendChild(row);
+
+        return;
+    }
 
 
     tickets.forEach(function(ticket) {
@@ -53,261 +295,310 @@ function displayTickets(tickets) {
         const row = document.createElement("tr");
 
 
-        row.innerHTML = `
-            <td>${ticket.ticket_id}</td>
+        row.appendChild(createCell(ticket.ticket_id));
 
-            <td>${ticket.title}</td>
+        row.appendChild(createCell(ticket.title));
 
-            <td>${ticket.description}</td>
+        row.appendChild(createCell(ticket.description));
 
-            <td>
-                <span class="priority-badge priority-${ticket.priority.toLowerCase()}">
-                    ${ticket.priority}
-                </span>
-            </td>
+        row.appendChild(
+            createBadgeCell(ticket.priority, "priority")
+        );
 
-            <td>
-                <span class="status-badge status-${ticket.status.toLowerCase().replace(/\s+/g, "-")}">
-                    ${ticket.status}
-                </span>
-            </td>
+        row.appendChild(
+            createBadgeCell(ticket.status, "status")
+        );
 
-            <td>${ticket.user_id}</td>
+        row.appendChild(
+            createCell(getUserName(ticket.user_id))
+        );
 
-            <td>${ticket.technician_id ?? "None"}</td>
+        row.appendChild(
+            createCell(getUserName(ticket.technician_id))
+        );
 
-            <td>${ticket.asset_id ?? "None"}</td>
-
-            <td>
-                <button
-                    class="edit-ticket-btn"
-                    onclick="editTicket(${ticket.ticket_id})">
-                    Edit
-                </button>
-
-                <button
-                    class="delete-ticket-btn"
-                    onclick="deleteTicket(${ticket.ticket_id})">
-                    Delete
-                </button>
-            </td>
-        `;
+        row.appendChild(
+            createCell(getAssetName(ticket.asset_id))
+        );
 
 
-        table.appendChild(row);
-
-    });
-
-}
+        // Actions
+        const actions = document.createElement("td");
 
 
-// =========================
-// FILTER TICKETS
-// =========================
+        const editButton = document.createElement("button");
 
-function filterTickets() {
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+        editButton.className = "edit-ticket-btn";
 
-    const searchInput =
-        document.getElementById("ticket-search");
+        editButton.addEventListener("click", function() {
 
-    const statusFilter =
-        document.getElementById("status-filter");
-
-    const priorityFilter =
-        document.getElementById("priority-filter");
-
-
-    const search =
-        searchInput.value
-            .trim()
-            .toLowerCase();
-
-    const selectedStatus =
-        statusFilter.value;
-
-    const selectedPriority =
-        priorityFilter.value;
-
-
-    const filteredTickets =
-        allTickets.filter(function(ticket) {
-
-
-            // Search by title or description
-            const matchesSearch =
-                ticket.title
-                    .toLowerCase()
-                    .includes(search)
-
-                ||
-
-                ticket.description
-                    .toLowerCase()
-                    .includes(search);
-
-
-            // Filter by status
-            const matchesStatus =
-                selectedStatus === ""
-                ||
-                ticket.status === selectedStatus;
-
-
-            // Filter by priority
-            const matchesPriority =
-                selectedPriority === ""
-                ||
-                ticket.priority === selectedPriority;
-
-
-            return (
-                matchesSearch &&
-                matchesStatus &&
-                matchesPriority
-            );
+            editTicket(ticket.ticket_id);
 
         });
 
 
+        const deleteButton = document.createElement("button");
+
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-ticket-btn";
+
+        deleteButton.addEventListener("click", function() {
+
+            deleteTicket(ticket.ticket_id);
+
+        });
+
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+
+        row.appendChild(actions);
+
+        table.appendChild(row);
+
+    });
+}
+
+
+// =========================
+// SEARCH AND FILTER
+// =========================
+
+function filterTickets() {
+
+    const search = document
+        .getElementById("ticket-search")
+        .value.trim().toLowerCase();
+
+    const selectedStatus = document
+        .getElementById("status-filter")
+        .value;
+
+    const selectedPriority = document
+        .getElementById("priority-filter")
+        .value;
+
+
+    const filteredTickets = allTickets.filter(function(ticket) {
+
+        const searchableValues = [
+
+            ticket.ticket_id,
+            ticket.title,
+            ticket.description,
+            getUserName(ticket.user_id),
+            getUserName(ticket.technician_id),
+            getAssetName(ticket.asset_id)
+
+        ];
+
+
+        const matchesSearch = searchableValues.some(
+
+            value => String(value ?? "")
+                .toLowerCase()
+                .includes(search)
+
+        );
+
+
+        const matchesStatus =
+            selectedStatus === "" ||
+            ticket.status === selectedStatus;
+
+
+        const matchesPriority =
+            selectedPriority === "" ||
+            ticket.priority === selectedPriority;
+
+
+        return (
+            matchesSearch &&
+            matchesStatus &&
+            matchesPriority
+        );
+
+    });
+
     displayTickets(filteredTickets);
-
 }
 
 
 // =========================
-// CREATE TICKET
+// AUTOMATIC STATUS HANDLING
 // =========================
 
-const ticketForm =
-    document.getElementById("ticket-form");
+document
+    .getElementById("technician_id")
+    .addEventListener("change", function() {
+
+        const technicianId = this.value;
+
+        const statusSelect =
+            document.getElementById("status");
 
 
-if (ticketForm) {
+        if (technicianId && statusSelect.value === "Open") {
 
-    ticketForm.addEventListener(
-        "submit",
-        async function(event) {
-
-            event.preventDefault();
-
-
-            const ticketData = {
-
-                title:
-                    document
-                        .getElementById("title")
-                        .value
-                        .trim(),
-
-                description:
-                    document
-                        .getElementById("description")
-                        .value
-                        .trim(),
-
-                priority:
-                    document
-                        .getElementById("priority")
-                        .value,
-
-                user_id:
-                    Number(
-                        document
-                            .getElementById("user_id")
-                            .value
-                    ),
-
-                asset_id:
-                    Number(
-                        document
-                            .getElementById("asset_id")
-                            .value
-                    ),
-
-                technician_id:
-                    Number(
-                        document
-                            .getElementById("technician_id")
-                            .value
-                    )
-
-            };
-
-
-            try {
-
-                const response = await fetch(
-                    "/tickets",
-                    {
-
-                        method: "POST",
-
-                        headers: {
-                            "Content-Type":
-                                "application/json"
-                        },
-
-                        body:
-                            JSON.stringify(ticketData)
-
-                    }
-                );
-
-
-                const result =
-                    await response.json();
-
-
-                if (!response.ok) {
-
-                    document
-                        .getElementById(
-                            "ticket-message"
-                        )
-                        .textContent =
-                            result.error ||
-                            "Failed to create ticket";
-
-                    return;
-
-                }
-
-
-                document
-                    .getElementById(
-                        "ticket-message"
-                    )
-                    .textContent =
-                        "Ticket created successfully";
-
-
-                ticketForm.reset();
-
-
-                // Reload tickets
-                await loadTickets();
-
-            } catch (error) {
-
-                console.error(
-                    "Error creating ticket:",
-                    error
-                );
-
-
-                document
-                    .getElementById(
-                        "ticket-message"
-                    )
-                    .textContent =
-                        "Server error";
-
-            }
-
+            statusSelect.value = "Assigned";
         }
-    );
 
-}
+
+        if (
+            !technicianId &&
+            ["Assigned", "In Progress"].includes(statusSelect.value)
+        ) {
+
+            statusSelect.value = "Open";
+        }
+
+    });
+
+
+// =========================
+// CREATE / UPDATE TICKET
+// =========================
+
+ticketForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const ticketId =
+        document.getElementById("edit_ticket_id").value;
+
+    const userId =
+        document.getElementById("user_id").value;
+
+    const assetId =
+        document.getElementById("asset_id").value;
+
+    const technicianId =
+        document.getElementById("technician_id").value;
+
+
+    const ticketData = {
+
+        title: document
+            .getElementById("title")
+            .value.trim(),
+
+        description: document
+            .getElementById("description")
+            .value.trim(),
+
+        priority: document
+            .getElementById("priority")
+            .value,
+
+        status: document
+            .getElementById("status")
+            .value,
+
+        user_id: userId
+            ? Number(userId)
+            : null,
+
+        asset_id: assetId
+            ? Number(assetId)
+            : null,
+
+        technician_id: technicianId
+            ? Number(technicianId)
+            : null
+
+    };
+
+
+    // Required fields
+    if (
+        !ticketData.title ||
+        !ticketData.description ||
+        !ticketData.user_id
+    ) {
+
+        showMessage(
+            "Title, description and user are required",
+            true
+        );
+
+        return;
+    }
+
+
+    // Technician validation
+    if (
+        ["Assigned", "In Progress"].includes(ticketData.status)
+        && ticketData.technician_id === null
+    ) {
+
+        showMessage(
+            "A technician is required for this ticket status",
+            true
+        );
+
+        return;
+    }
+
+
+    const url = ticketId
+        ? `/tickets/${ticketId}`
+        : "/tickets";
+
+    const method = ticketId
+        ? "PUT"
+        : "POST";
+
+
+    const submitButton =
+        document.getElementById("submit-ticket-btn");
+
+    submitButton.disabled = true;
+
+
+    try {
+
+        await apiRequest(url, {
+
+            method: method,
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(ticketData)
+
+        });
+
+
+        resetForm();
+
+
+        showMessage(
+
+            ticketId
+                ? "Ticket updated successfully"
+                : "Ticket created successfully"
+
+        );
+
+
+        await loadTickets();
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+
+        console.error("Error saving ticket:", error);
+
+    } finally {
+
+        submitButton.disabled = false;
+    }
+
+});
 
 
 // =========================
@@ -318,161 +609,68 @@ async function editTicket(ticketId) {
 
     try {
 
-        // Get existing ticket
-        const getResponse =
-            await fetch(`/tickets/${ticketId}`);
+        await loadRelatedData();
 
-
-        const ticket =
-            await getResponse.json();
-
-
-        if (!getResponse.ok) {
-
-            alert(
-                ticket.error ||
-                "Failed to load ticket"
-            );
-
-            return;
-
-        }
-
-
-        // Edit title
-        const title =
-            prompt(
-                "Enter ticket title:",
-                ticket.title
-            );
-
-
-        if (title === null) {
-            return;
-        }
-
-
-        // Edit description
-        const description =
-            prompt(
-                "Enter ticket description:",
-                ticket.description
-            );
-
-
-        if (description === null) {
-            return;
-        }
-
-
-        // Edit priority
-        const priority =
-            prompt(
-                "Enter priority (Low, Medium, High, Critical):",
-                ticket.priority
-            );
-
-
-        if (priority === null) {
-            return;
-        }
-
-
-        // Edit status
-        const status =
-            prompt(
-                "Enter status (Open, Assigned, In Progress, Resolved, Closed):",
-                ticket.status
-            );
-
-
-        if (status === null) {
-            return;
-        }
-
-
-        // Keep existing relationships
-        const ticketData = {
-
-            title:
-                title.trim(),
-
-            description:
-                description.trim(),
-
-            priority:
-                priority.trim(),
-
-            status:
-                status.trim(),
-
-            user_id:
-                ticket.user_id,
-
-            asset_id:
-                ticket.asset_id,
-
-            technician_id:
-                ticket.technician_id
-
-        };
-
-
-        // Update ticket
-        const response =
-            await fetch(
-                `/tickets/${ticketId}`,
-                {
-
-                    method: "PUT",
-
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:
-                        JSON.stringify(ticketData)
-
-                }
-            );
-
-
-        const result =
-            await response.json();
-
-
-        if (!response.ok) {
-
-            alert(
-                result.error ||
-                "Failed to update ticket"
-            );
-
-            return;
-
-        }
-
-
-        alert(
-            "Ticket updated successfully"
+        const ticket = await apiRequest(
+            `/tickets/${ticketId}`
         );
 
 
-        await loadTickets();
+        document.getElementById("edit_ticket_id").value =
+            ticket.ticket_id;
+
+        document.getElementById("title").value =
+            ticket.title;
+
+        document.getElementById("description").value =
+            ticket.description;
+
+        document.getElementById("priority").value =
+            ticket.priority;
+
+        document.getElementById("status").value =
+            ticket.status;
+
+        document.getElementById("user_id").value =
+            ticket.user_id;
+
+        document.getElementById("asset_id").value =
+            ticket.asset_id ?? "";
+
+        document.getElementById("technician_id").value =
+            ticket.technician_id ?? "";
+
+
+        document.getElementById("ticket-form-heading")
+            .textContent = "Edit Ticket";
+
+        document.getElementById("submit-ticket-btn")
+            .textContent = "Update Ticket";
+
+        document.getElementById("cancel-ticket-edit-btn")
+            .hidden = false;
+
+
+        showMessage("");
+
+
+        ticketForm.scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "center"
+
+        });
+
+
+        document.getElementById("title").focus();
 
     } catch (error) {
 
-        console.error(
-            "Error updating ticket:",
-            error
-        );
+        showMessage(error.message, true);
 
-
-        alert("Server error");
-
+        console.error("Error loading ticket:", error);
     }
-
 }
 
 
@@ -482,11 +680,11 @@ async function editTicket(ticketId) {
 
 async function deleteTicket(ticketId) {
 
-    const confirmed =
-        confirm(
-            "Are you sure you want to delete this ticket?"
-        );
+    const confirmed = confirm(
 
+        "Are you sure you want to delete this ticket?"
+
+    );
 
     if (!confirmed) {
         return;
@@ -495,345 +693,116 @@ async function deleteTicket(ticketId) {
 
     try {
 
-        const response =
-            await fetch(
-                `/tickets/${ticketId}`,
-                {
-                    method: "DELETE"
-                }
-            );
+        await apiRequest(`/tickets/${ticketId}`, {
+
+            method: "DELETE"
+
+        });
 
 
-        const result =
-            await response.json();
+        const editingId = document
+            .getElementById("edit_ticket_id")
+            .value;
 
 
-        if (!response.ok) {
+        if (Number(editingId) === ticketId) {
 
-            alert(
-                result.error ||
-                "Failed to delete ticket"
-            );
-
-            return;
-
+            resetForm();
         }
 
 
-        alert(
-            "Ticket deleted successfully"
-        );
+        showMessage("Ticket deleted successfully");
 
 
         await loadTickets();
 
     } catch (error) {
 
-        console.error(
-            "Error deleting ticket:",
-            error
-        );
+        showMessage(error.message, true);
 
-
-        alert("Server error");
-
+        console.error("Error deleting ticket:", error);
     }
-
 }
 
 
 // =========================
-// LOAD USERS
+// RESET FORM
 // =========================
 
-async function loadUsers() {
+function resetForm() {
+
+    ticketForm.reset();
+
+    document.getElementById("edit_ticket_id").value = "";
+
+    document.getElementById("priority").value = "Medium";
+
+    document.getElementById("status").value = "Open";
+
+
+    document.getElementById("ticket-form-heading")
+        .textContent = "Create New Ticket";
+
+    document.getElementById("submit-ticket-btn")
+        .textContent = "Create Ticket";
+
+    document.getElementById("cancel-ticket-edit-btn")
+        .hidden = true;
+}
+
+
+// =========================
+// CANCEL EDIT
+// =========================
+
+document
+    .getElementById("cancel-ticket-edit-btn")
+    .addEventListener("click", function() {
+
+        resetForm();
+
+        showMessage("");
+
+    });
+
+
+// =========================
+// SEARCH AND FILTER EVENTS
+// =========================
+
+document
+    .getElementById("ticket-search")
+    .addEventListener("input", filterTickets);
+
+
+document
+    .getElementById("status-filter")
+    .addEventListener("change", filterTickets);
+
+
+document
+    .getElementById("priority-filter")
+    .addEventListener("change", filterTickets);
+
+
+// =========================
+// INITIAL PAGE LOAD
+// =========================
+
+async function initializePage() {
 
     try {
 
-        const response =
-            await fetch("/users");
+        await loadRelatedData();
 
-
-        const users =
-            await response.json();
-
-
-        if (!response.ok) {
-
-            console.error(
-                users.error ||
-                "Failed to load users"
-            );
-
-            return;
-
-        }
-
-
-        const select =
-            document.getElementById("user_id");
-
-
-        if (!select) {
-            return;
-        }
-
-
-        // Keep default option
-        select.innerHTML =
-            `<option value="">Select User</option>`;
-
-
-        users.forEach(function(user) {
-
-            const option =
-                document.createElement("option");
-
-
-            option.value =
-                user.user_id;
-
-
-            option.textContent =
-                `${user.name} - ${user.department}`;
-
-
-            select.appendChild(option);
-
-        });
+        await loadTickets();
 
     } catch (error) {
 
-        console.error(
-            "Error loading users:",
-            error
-        );
+        showMessage(error.message, true);
 
+        console.error("Initialization error:", error);
     }
-
 }
 
-
-// =========================
-// LOAD ASSETS
-// =========================
-
-async function loadAssetsForTickets() {
-
-    try {
-
-        const response =
-            await fetch("/assets");
-
-
-        const assets =
-            await response.json();
-
-
-        if (!response.ok) {
-
-            console.error(
-                assets.error ||
-                "Failed to load assets"
-            );
-
-            return;
-
-        }
-
-
-        const select =
-            document.getElementById("asset_id");
-
-
-        if (!select) {
-            return;
-        }
-
-
-        // Keep default option
-        select.innerHTML =
-            `<option value="">Select Asset</option>`;
-
-
-        assets.forEach(function(asset) {
-
-            const option =
-                document.createElement("option");
-
-
-            option.value =
-                asset.asset_id;
-
-
-            option.textContent =
-                `${asset.asset_tag} - ${asset.asset_type} - ${asset.brand}`;
-
-
-            select.appendChild(option);
-
-        });
-
-    } catch (error) {
-
-        console.error(
-            "Error loading assets:",
-            error
-        );
-
-    }
-
-}
-
-
-// =========================
-// LOAD TECHNICIANS
-// =========================
-
-async function loadTechnicians() {
-
-    try {
-
-        const response =
-            await fetch("/users");
-
-
-        const users =
-            await response.json();
-
-
-        if (!response.ok) {
-
-            console.error(
-                users.error ||
-                "Failed to load technicians"
-            );
-
-            return;
-
-        }
-
-
-        const select =
-            document.getElementById(
-                "technician_id"
-            );
-
-
-        if (!select) {
-            return;
-        }
-
-
-        // Keep default option
-        select.innerHTML =
-            `<option value="">Select Technician</option>`;
-
-
-        users
-            .filter(function(user) {
-
-                return user.role === "Technician";
-
-            })
-            .forEach(function(user) {
-
-                const option =
-                    document.createElement("option");
-
-
-                option.value =
-                    user.user_id;
-
-
-                option.textContent =
-                    `${user.name} - ${user.department}`;
-
-
-                select.appendChild(option);
-
-            });
-
-    } catch (error) {
-
-        console.error(
-            "Error loading technicians:",
-            error
-        );
-
-    }
-
-}
-
-
-// =========================
-// SEARCH EVENT
-// =========================
-
-const ticketSearch =
-    document.getElementById(
-        "ticket-search"
-    );
-
-
-if (ticketSearch) {
-
-    ticketSearch.addEventListener(
-        "input",
-        filterTickets
-    );
-
-}
-
-
-// =========================
-// STATUS FILTER EVENT
-// =========================
-
-const statusFilter =
-    document.getElementById(
-        "status-filter"
-    );
-
-
-if (statusFilter) {
-
-    statusFilter.addEventListener(
-        "change",
-        filterTickets
-    );
-
-}
-
-
-// =========================
-// PRIORITY FILTER EVENT
-// =========================
-
-const priorityFilter =
-    document.getElementById(
-        "priority-filter"
-    );
-
-
-if (priorityFilter) {
-
-    priorityFilter.addEventListener(
-        "change",
-        filterTickets
-    );
-
-}
-
-
-// =========================
-// LOAD DATA ON PAGE LOAD
-// =========================
-
-loadUsers();
-
-loadAssetsForTickets();
-
-loadTechnicians();
-
-loadTickets();
+initializePage();

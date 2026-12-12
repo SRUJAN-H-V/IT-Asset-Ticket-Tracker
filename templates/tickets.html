@@ -1,8 +1,8 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -13,7 +13,6 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/navbar.css') }}">
-
 </head>
 
 <body>
@@ -23,27 +22,21 @@
     <div class="dashboard-container">
 
         <!-- Header -->
-
         <div class="dashboard-header">
-
             <div>
-
                 <h1>Tickets</h1>
-
                 <p>Manage IT support tickets</p>
-
             </div>
-
         </div>
 
-
-        <!-- Create Ticket -->
-
+        <!-- Create / Edit Ticket -->
         <section class="report-card">
 
-            <h2>Create New Ticket</h2>
+            <h2 id="ticket-form-heading">Create New Ticket</h2>
 
             <form id="ticket-form">
+
+                <input type="hidden" id="edit_ticket_id">
 
                 <div class="form-grid">
 
@@ -51,61 +44,74 @@
                         type="text"
                         id="title"
                         placeholder="Ticket Title"
+                        maxlength="150"
+                        aria-label="Ticket title"
                         required
                     >
 
-                    <select id="priority" required>
-
-                        <option value="">Select Priority</option>
+                    <select id="priority"
+                            aria-label="Priority" required>
 
                         <option value="Low">Low</option>
-
-                        <option value="Medium">Medium</option>
-
+                        <option value="Medium" selected>Medium</option>
                         <option value="High">High</option>
-
                         <option value="Critical">Critical</option>
 
                     </select>
 
-
                     <textarea
                         id="description"
                         placeholder="Ticket Description"
+                        aria-label="Ticket description"
                         rows="4"
+                        maxlength="5000"
                         required
                     ></textarea>
 
-
-                    <select id="user_id" required>
+                    <select id="user_id"
+                            aria-label="Reporting user" required>
                         <option value="">Select User</option>
                     </select>
 
-                    <select id="asset_id" required>
-                        <option value="">Select Asset</option>
+                    <select id="asset_id"
+                            aria-label="Related asset">
+                        <option value="">No Asset</option>
                     </select>
 
-                    <select id="technician_id" required>
-                        <option value="">Select Technician</option>
+                    <select id="technician_id"
+                            aria-label="Assigned technician">
+                        <option value="">Not Assigned</option>
+                    </select>
+
+                    <select id="status"
+                            aria-label="Ticket status" required>
+
+                        <option value="Open">Open</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+
                     </select>
 
                 </div>
 
-
-                <button type="submit">
+                <button type="submit" id="submit-ticket-btn">
                     Create Ticket
+                </button>
+
+                <button type="button"
+                        id="cancel-ticket-edit-btn" hidden>
+                    Cancel Edit
                 </button>
 
             </form>
 
-
-            <p id="ticket-message"></p>
+            <p id="ticket-message" role="status"></p>
 
         </section>
 
-
         <!-- Ticket List -->
-
         <section class="report-card">
 
             <h2>Ticket List</h2>
@@ -116,34 +122,28 @@
                     type="text"
                     id="ticket-search"
                     placeholder="Search tickets..."
+                    aria-label="Search tickets"
                 >
 
-                <select id="status-filter">
+                <select id="status-filter"
+                        aria-label="Filter by status">
 
                     <option value="">All Statuses</option>
-
                     <option value="Open">Open</option>
-
                     <option value="Assigned">Assigned</option>
-
                     <option value="In Progress">In Progress</option>
-
                     <option value="Resolved">Resolved</option>
-
                     <option value="Closed">Closed</option>
 
                 </select>
 
-                <select id="priority-filter">
+                <select id="priority-filter"
+                        aria-label="Filter by priority">
 
                     <option value="">All Priorities</option>
-
                     <option value="Low">Low</option>
-
                     <option value="Medium">Medium</option>
-
                     <option value="High">High</option>
-
                     <option value="Critical">Critical</option>
 
                 </select>
@@ -153,41 +153,26 @@
             <table>
 
                 <thead>
-
                     <tr>
-
                         <th>ID</th>
-
                         <th>Title</th>
-
                         <th>Description</th>
-
                         <th>Priority</th>
-
                         <th>Status</th>
-
                         <th>User</th>
-
                         <th>Technician</th>
-
                         <th>Asset</th>
                         <th>Actions</th>
-
                     </tr>
-
                 </thead>
 
-
-                <tbody id="tickets-table">
-
-                </tbody>
+                <tbody id="tickets-table"></tbody>
 
             </table>
 
         </section>
 
     </div>
-
 
     <script src="{{ url_for('static', filename='js/tickets.js') }}"></script>
 
