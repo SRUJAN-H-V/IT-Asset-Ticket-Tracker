@@ -385,3 +385,28 @@ GitHub: https://github.com/SRUJAN-H-V
 
 Core application implemented for local academic use,
 with automated backend regression testing.
+
+
+
+## Demonstration Data
+
+To populate the application with realistic sample data:
+
+```bash
+python seed_demo.py
+```
+
+The script generates:
+
+- 10 employees
+- 4 technicians
+- 2 administrators
+- 30 IT assets
+- 40 support tickets
+
+Existing records are preserved. Repeated execution
+avoids duplicate demonstration records using
+identifiable demo record keys.
+
+The generated SQLite database remains local and
+is excluded from version control.
