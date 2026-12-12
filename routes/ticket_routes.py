@@ -1,9 +1,17 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, render_template
 from models.ticket import Ticket
 import sqlite3
 
 ticket_routes = Blueprint("ticket_routes", __name__)
 
+# =========================
+# TICKETS WEB PAGE
+# =========================
+
+@ticket_routes.route("/tickets-page", methods=["GET"])
+def tickets_page():
+
+    return render_template("tickets.html")
 
 # =========================
 # CREATE TICKET

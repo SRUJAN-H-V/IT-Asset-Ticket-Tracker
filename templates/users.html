@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Users - IT Asset & Ticket Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/navbar.css') }}">
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <div class="dashboard-container">
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Users</h1>
+                <p>Manage system users</p>
+            </div>
+        </div>
+
+        <section class="report-card">
+
+            <h2>User List</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+
+                <tbody id="users-table">
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/users.js') }}"></script>
+
+</body>
+
+</html>

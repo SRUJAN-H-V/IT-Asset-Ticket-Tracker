@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Assets - IT Asset & Ticket Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/navbar.css') }}">
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <div class="dashboard-container">
+
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1>Assets</h1>
+                <p>Manage IT assets</p>
+            </div>
+        </div>
+
+
+        <!-- Add Asset -->
+        <section class="report-card">
+
+            <h2>Add New Asset</h2>
+
+            <form id="asset-form">
+
+                <div class="form-grid">
+
+                    <input
+                        type="text"
+                        id="asset_tag"
+                        placeholder="Asset Tag"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        id="asset_type"
+                        placeholder="Asset Type"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        id="brand"
+                        placeholder="Brand"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        id="model"
+                        placeholder="Model"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        id="serial_number"
+                        placeholder="Serial Number"
+                        required
+                    >
+
+                    <input
+                        type="date"
+                        id="purchase_date"
+                        required
+                    >
+
+                    <select id="status" required>
+
+                        <option value="">Select Status</option>
+
+                        <option value="Available">
+                            Available
+                        </option>
+
+                        <option value="Assigned">
+                            Assigned
+                        </option>
+
+                        <option value="Under Repair">
+                            Under Repair
+                        </option>
+
+                        <option value="Retired">
+                            Retired
+                        </option>
+
+                    </select>
+
+                    <input
+                        type="number"
+                        id="assigned_user_id"
+                        placeholder="Assigned User ID (optional)"
+                    >
+
+                </div>
+
+                <button type="submit">
+                    Add Asset
+                </button>
+
+            </form>
+
+            <p id="asset-message"></p>
+
+        </section>
+
+
+        <!-- Asset List -->
+        <section class="report-card">
+
+            <h2>Asset List</h2>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Asset Tag</th>
+                        <th>Type</th>
+                        <th>Brand</th>
+                        <th>Model</th>
+                        <th>Serial Number</th>
+                        <th>Status</th>
+                        <th>Assigned User</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="assets-table">
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='js/assets.js') }}"></script>
+
+</body>
+
+</html>

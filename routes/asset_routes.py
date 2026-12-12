@@ -1,9 +1,17 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, render_template
 from models.asset import Asset
 import sqlite3
 
 asset_routes = Blueprint("asset_routes", __name__)
 
+# =========================
+# ASSETS WEB PAGE
+# =========================
+
+@asset_routes.route("/assets-page", methods=["GET"])
+def assets_page():
+
+    return render_template("assets.html")
 
 # =========================
 # CREATE ASSET

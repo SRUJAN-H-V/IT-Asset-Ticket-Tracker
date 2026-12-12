@@ -146,3 +146,249 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+/* Forms */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.form-grid input,
+.form-grid select {
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+form button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    background-color: #1f2937;
+    color: white;
+    cursor: pointer;
+}
+
+form button:hover {
+    opacity: 0.9;
+}
+
+#asset-message {
+    margin-top: 15px;
+}
+
+@media (max-width: 700px) {
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =========================
+   Ticket Table
+   ========================= */
+
+.report-card {
+    overflow-x: auto;
+}
+
+.report-card table {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.report-card th,
+.report-card td {
+    padding: 14px 12px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid #e5e7eb;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* Column widths */
+
+.report-card th:nth-child(1),
+.report-card td:nth-child(1) {
+    width: 60px;
+}
+
+.report-card th:nth-child(2),
+.report-card td:nth-child(2) {
+    width: 170px;
+}
+
+.report-card th:nth-child(3),
+.report-card td:nth-child(3) {
+    width: 300px;
+}
+
+.report-card th:nth-child(4),
+.report-card td:nth-child(4) {
+    width: 100px;
+}
+
+.report-card th:nth-child(5),
+.report-card td:nth-child(5) {
+    width: 110px;
+}
+
+.report-card th:nth-child(6),
+.report-card td:nth-child(6) {
+    width: 80px;
+}
+
+.report-card th:nth-child(7),
+.report-card td:nth-child(7) {
+    width: 110px;
+}
+
+.report-card th:nth-child(8),
+.report-card td:nth-child(8) {
+    width: 80px;
+}
+
+
+/* =========================
+   Ticket Badges
+   ========================= */
+
+.priority-badge,
+.status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 15px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Priority */
+
+.priority-low {
+    background-color: #e5e7eb;
+}
+
+.priority-medium {
+    background-color: #fef3c7;
+}
+
+.priority-high {
+    background-color: #fed7aa;
+}
+
+.priority-critical {
+    background-color: #fecaca;
+}
+
+/* Status */
+
+.status-open {
+    background-color: #dbeafe;
+}
+
+.status-assigned {
+    background-color: #e0e7ff;
+}
+
+.status-in-progress {
+    background-color: #fef3c7;
+}
+
+.status-resolved {
+    background-color: #d1fae5;
+}
+
+.status-closed {
+    background-color: #e5e7eb;
+}
+
+/* =========================
+   Ticket Action Buttons
+   ========================= */
+
+.edit-ticket-btn,
+.delete-ticket-btn {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 2px;
+    font-size: 12px;
+}
+
+.edit-ticket-btn {
+    background-color: #e5e7eb;
+}
+
+.delete-ticket-btn {
+    background-color: #fecaca;
+}
+
+
+/* =========================
+   Ticket Actions Column
+   ========================= */
+
+.report-card table {
+    min-width: 1150px;
+}
+
+/* Actions column */
+
+.report-card th:nth-child(9),
+.report-card td:nth-child(9) {
+    width: 150px;
+    min-width: 150px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Keep buttons on the same line */
+
+.edit-ticket-btn,
+.delete-ticket-btn {
+    display: inline-block;
+    margin: 2px 4px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+
+/* =========================
+   Ticket Filters
+   ========================= */
+
+.ticket-filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.ticket-filters input,
+.ticket-filters select {
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.ticket-filters input {
+    min-width: 250px;
+}
+
+.ticket-filters select {
+    min-width: 160px;
+}

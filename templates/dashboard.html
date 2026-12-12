@@ -8,10 +8,11 @@
     <title>IT Asset & Ticket Tracker - Dashboard</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
 </head>
 
 <body>
-
+    {% include 'navbar.html' %}
     <div class="dashboard-container">
 
         <!-- Header -->

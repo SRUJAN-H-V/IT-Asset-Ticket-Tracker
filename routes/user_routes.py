@@ -1,19 +1,29 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, render_template
 from models.user import User
 import re
 import sqlite3
 
+
 user_routes = Blueprint("user_routes", __name__)
 
 
-# Validate email format
+# =========================
+# VALIDATE EMAIL
+# =========================
+
 def is_valid_email(email):
+
     pattern = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
     return re.match(pattern, email) is not None
 
 
-# Validate user data
+# =========================
+# VALIDATE USER DATA
+# =========================
+
 def validate_user_data(data):
+
     if not data:
         return "Request body is required"
 
@@ -28,10 +38,14 @@ def validate_user_data(data):
     if len(name.strip()) < 2:
         return "Name must contain at least 2 characters"
 
-    if not is_valid_email(email):
+    if not is_valid_email(email.strip()):
         return "Invalid email format"
 
-    valid_roles = ["Employee", "Technician", "Admin"]
+    valid_roles = [
+        "Employee",
+        "Technician",
+        "Admin"
+    ]
 
     if role not in valid_roles:
         return "Role must be Employee, Technician, or Admin"
@@ -39,9 +53,19 @@ def validate_user_data(data):
     return None
 
 
-# =========================
+# ==================================================
+# USERS WEB PAGE
+# ==================================================
+
+@user_routes.route("/users-page", methods=["GET"])
+def users_page():
+
+    return render_template("users.html")
+
+
+# ==================================================
 # CREATE USER
-# =========================
+# ==================================================
 
 @user_routes.route("/users", methods=["POST"])
 def create_user():
@@ -61,6 +85,7 @@ def create_user():
     role = data.get("role")
 
     try:
+
         user_id = User.create(
             name,
             email,
@@ -74,14 +99,15 @@ def create_user():
         }), 201
 
     except sqlite3.IntegrityError:
+
         return jsonify({
             "error": "Email already exists"
         }), 409
 
 
-# =========================
+# ==================================================
 # GET ALL USERS
-# =========================
+# ==================================================
 
 @user_routes.route("/users", methods=["GET"])
 def get_users():
@@ -91,14 +117,15 @@ def get_users():
     user_list = []
 
     for user in users:
+
         user_list.append(dict(user))
 
     return jsonify(user_list), 200
 
 
-# =========================
+# ==================================================
 # GET ONE USER
-# =========================
+# ==================================================
 
 @user_routes.route("/users/<int:user_id>", methods=["GET"])
 def get_user(user_id):
@@ -106,6 +133,7 @@ def get_user(user_id):
     user = User.get_by_id(user_id)
 
     if user is None:
+
         return jsonify({
             "error": "User not found"
         }), 404
@@ -113,9 +141,9 @@ def get_user(user_id):
     return jsonify(dict(user)), 200
 
 
-# =========================
+# ==================================================
 # UPDATE USER
-# =========================
+# ==================================================
 
 @user_routes.route("/users/<int:user_id>", methods=["PUT"])
 def update_user(user_id):
@@ -132,6 +160,7 @@ def update_user(user_id):
     user = User.get_by_id(user_id)
 
     if user is None:
+
         return jsonify({
             "error": "User not found"
         }), 404
@@ -142,6 +171,7 @@ def update_user(user_id):
     role = data.get("role")
 
     try:
+
         User.update(
             user_id,
             name,
@@ -155,14 +185,15 @@ def update_user(user_id):
         }), 200
 
     except sqlite3.IntegrityError:
+
         return jsonify({
             "error": "Email already exists"
         }), 409
 
 
-# =========================
+# ==================================================
 # DELETE USER
-# =========================
+# ==================================================
 
 @user_routes.route("/users/<int:user_id>", methods=["DELETE"])
 def delete_user(user_id):
@@ -170,6 +201,7 @@ def delete_user(user_id):
     user = User.get_by_id(user_id)
 
     if user is None:
+
         return jsonify({
             "error": "User not found"
         }), 404

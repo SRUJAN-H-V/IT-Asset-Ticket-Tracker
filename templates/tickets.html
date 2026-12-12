@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tickets - IT Asset & Ticket Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/navbar.css') }}">
+
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <div class="dashboard-container">
+
+        <!-- Header -->
+
+        <div class="dashboard-header">
+
+            <div>
+
+                <h1>Tickets</h1>
+
+                <p>Manage IT support tickets</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Create Ticket -->
+
+        <section class="report-card">
+
+            <h2>Create New Ticket</h2>
+
+            <form id="ticket-form">
+
+                <div class="form-grid">
+
+                    <input
+                        type="text"
+                        id="title"
+                        placeholder="Ticket Title"
+                        required
+                    >
+
+                    <select id="priority" required>
+
+                        <option value="">Select Priority</option>
+
+                        <option value="Low">Low</option>
+
+                        <option value="Medium">Medium</option>
+
+                        <option value="High">High</option>
+
+                        <option value="Critical">Critical</option>
+
+                    </select>
+
+
+                    <textarea
+                        id="description"
+                        placeholder="Ticket Description"
+                        rows="4"
+                        required
+                    ></textarea>
+
+
+                    <select id="user_id" required>
+                        <option value="">Select User</option>
+                    </select>
+
+                    <select id="asset_id" required>
+                        <option value="">Select Asset</option>
+                    </select>
+
+                    <select id="technician_id" required>
+                        <option value="">Select Technician</option>
+                    </select>
+
+                </div>
+
+
+                <button type="submit">
+                    Create Ticket
+                </button>
+
+            </form>
+
+
+            <p id="ticket-message"></p>
+
+        </section>
+
+
+        <!-- Ticket List -->
+
+        <section class="report-card">
+
+            <h2>Ticket List</h2>
+
+            <div class="ticket-filters">
+
+                <input
+                    type="text"
+                    id="ticket-search"
+                    placeholder="Search tickets..."
+                >
+
+                <select id="status-filter">
+
+                    <option value="">All Statuses</option>
+
+                    <option value="Open">Open</option>
+
+                    <option value="Assigned">Assigned</option>
+
+                    <option value="In Progress">In Progress</option>
+
+                    <option value="Resolved">Resolved</option>
+
+                    <option value="Closed">Closed</option>
+
+                </select>
+
+                <select id="priority-filter">
+
+                    <option value="">All Priorities</option>
+
+                    <option value="Low">Low</option>
+
+                    <option value="Medium">Medium</option>
+
+                    <option value="High">High</option>
+
+                    <option value="Critical">Critical</option>
+
+                </select>
+
+            </div>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Title</th>
+
+                        <th>Description</th>
+
+                        <th>Priority</th>
+
+                        <th>Status</th>
+
+                        <th>User</th>
+
+                        <th>Technician</th>
+
+                        <th>Asset</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="tickets-table">
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='js/tickets.js') }}"></script>
+
+</body>
+
+</html>
