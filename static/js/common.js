@@ -89,3 +89,54 @@ function confirmDeletion(message) {
         cancelButton.focus();
     });
 }
+
+
+// =========================
+// AUTHENTICATED API REQUESTS
+// =========================
+
+const originalFetch = window.fetch.bind(window);
+
+window.fetch = async function(resource, options) {
+
+    const request = new Request(resource, options);
+
+    const url = new URL(request.url);
+
+    const sameOrigin =
+        url.origin === window.location.origin;
+
+    const protectedMethods = [
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+    ];
+
+    if (
+        sameOrigin &&
+        protectedMethods.includes(request.method)
+    ) {
+
+        const token = document.querySelector(
+            'meta[name="csrf-token"]'
+        )?.content;
+
+        if (token) {
+
+            request.headers.set(
+                "X-CSRF-Token",
+                token
+            );
+        }
+    }
+
+    const response = await originalFetch(request);
+
+    if (sameOrigin && response.status === 401) {
+
+        window.location.assign("/login");
+    }
+
+    return response;
+};

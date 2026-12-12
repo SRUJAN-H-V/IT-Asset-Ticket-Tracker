@@ -109,3 +109,22 @@ CREATE TABLE IF NOT EXISTS maintenance (
         REFERENCES tickets(ticket_id)
         ON DELETE SET NULL
 );
+
+-- =========================
+-- USER AUTHENTICATION TABLE
+-- =========================
+
+CREATE TABLE IF NOT EXISTS user_credentials (
+    user_id INTEGER PRIMARY KEY,
+
+    password_hash TEXT NOT NULL,
+
+    session_version INTEGER NOT NULL DEFAULT 1,
+
+    password_updated_at DATETIME
+        DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);

@@ -152,3 +152,69 @@
         display: none;
     }
 }
+
+/* Account information */
+
+.navbar-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+}
+
+.account-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.account-avatar {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.account-info {
+    min-width: 0;
+}
+
+.account-info strong {
+    display: block;
+    color: white;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.account-info span {
+    display: block;
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.navbar-footer .logout-btn {
+    width: 100%;
+    background: #334155;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.navbar-footer .logout-btn:hover {
+    background: #475569;
+}
+
+@media (max-width: 800px) {
+    .navbar-footer {
+        display: flex;
+        margin-top: 18px;
+    }
+}

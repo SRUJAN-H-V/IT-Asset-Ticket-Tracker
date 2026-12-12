@@ -1,12 +1,18 @@
 
 import unittest
 import tempfile
+import sqlite3
 
 from pathlib import Path
 from unittest.mock import patch
 
 from app import app
+
 from database.database import initialize_database
+
+from models.user import User
+from models.auth import Auth
+from models.ticket import Ticket
 
 
 class AppTests(unittest.TestCase):
@@ -37,6 +43,32 @@ class AppTests(unittest.TestCase):
         initialize_database()
 
         self.client = app.test_client()
+
+        # Create an authenticated test administrator
+        self.admin_id = User.create(
+            "Test Administrator",
+            "admin@example.com",
+            "Administration",
+            "Admin"
+        )
+
+        Auth.set_password(
+            self.admin_id,
+            "AutomatedTestPassword123!"
+        )
+
+        # Configure authenticated session
+        with self.client.session_transaction() as session:
+
+            session["user_id"] = self.admin_id
+            session["session_version"] = 1
+            session["csrf_token"] = "automated-test-csrf"
+            session.permanent = True
+
+        # Automatically include CSRF token
+        self.client.environ_base[
+            "HTTP_X_CSRF_TOKEN"
+        ] = "automated-test-csrf"
 
 
     # =========================
@@ -148,14 +180,24 @@ class AppTests(unittest.TestCase):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 302)
+
         self.assertTrue(
-            response.headers["Location"].endswith("/dashboard")
+            response.headers["Location"].endswith(
+                "/dashboard"
+            )
         )
 
-        response = self.client.get("/", follow_redirects=True)
+        response = self.client.get(
+            "/",
+            follow_redirects=True
+        )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.request.path, "/dashboard")
+
+        self.assertEqual(
+            response.request.path,
+            "/dashboard"
+        )
 
 
     def test_all_webpages(self):
@@ -201,16 +243,25 @@ class AppTests(unittest.TestCase):
 
     def test_list_users(self):
 
-        self.create_user()
+        employee_id = self.create_user()
 
         response = self.client.get("/users")
 
         self.assertEqual(response.status_code, 200)
 
-        self.assertEqual(
-            len(response.get_json()),
-            1
-        )
+        users = response.get_json()
+
+        # One administrator from setUp()
+        # One employee from create_user()
+        self.assertEqual(len(users), 2)
+
+        user_ids = {
+            user["user_id"] for user in users
+        }
+
+        self.assertIn(self.admin_id, user_ids)
+
+        self.assertIn(employee_id, user_ids)
 
 
     def test_update_user(self):
@@ -320,11 +371,13 @@ class AppTests(unittest.TestCase):
 
     def test_invalid_json(self):
 
-        for endpoint in [
+        endpoints = [
             "/users",
             "/assets",
             "/tickets"
-        ]:
+        ]
+
+        for endpoint in endpoints:
 
             with self.subTest(endpoint=endpoint):
 
@@ -756,9 +809,6 @@ class AppTests(unittest.TestCase):
 
     def test_ticket_transaction_rollback(self):
 
-        from models.ticket import Ticket
-        import sqlite3
-
         user_id = self.create_user()
 
         ticket_id = self.create_ticket(user_id)
@@ -957,34 +1007,44 @@ class AppTests(unittest.TestCase):
 
         data = response.get_json()
 
-        self.assertEqual(data["assets"]["total"], 2)
-
         self.assertEqual(
-            data["assets"]["available"], 1
+            data["assets"]["total"],
+            2
         )
 
         self.assertEqual(
-            data["assets"]["assigned"], 1
+            data["assets"]["available"],
+            1
         )
 
         self.assertEqual(
-            data["assets"]["by_type"]["Laptop"], 2
+            data["assets"]["assigned"],
+            1
         )
 
         self.assertEqual(
-            data["tickets"]["total"], 2
+            data["assets"]["by_type"]["Laptop"],
+            2
         )
 
         self.assertEqual(
-            data["tickets"]["open"], 1
+            data["tickets"]["total"],
+            2
         )
 
         self.assertEqual(
-            data["tickets"]["resolved"], 1
+            data["tickets"]["open"],
+            1
         )
 
         self.assertEqual(
-            data["tickets"]["high_priority"], 2
+            data["tickets"]["resolved"],
+            1
+        )
+
+        self.assertEqual(
+            data["tickets"]["high_priority"],
+            2
         )
 
         self.assertEqual(
@@ -992,6 +1052,10 @@ class AppTests(unittest.TestCase):
             2
         )
 
+
+# =========================
+# RUN TESTS DIRECTLY
+# =========================
 
 if __name__ == "__main__":
 
