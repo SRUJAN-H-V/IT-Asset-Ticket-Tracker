@@ -1,8 +1,127 @@
+
 from flask import Blueprint, request, jsonify, render_template
 from models.ticket import Ticket
+from models.user import User
+from models.asset import Asset
 import sqlite3
 
+
 ticket_routes = Blueprint("ticket_routes", __name__)
+
+
+VALID_PRIORITIES = [
+    "Low",
+    "Medium",
+    "High",
+    "Critical"
+]
+
+VALID_STATUSES = [
+    "Open",
+    "Assigned",
+    "In Progress",
+    "Resolved",
+    "Closed"
+]
+
+
+# =========================
+# VALIDATE TICKET DATA
+# =========================
+
+def validate_ticket_data(data):
+
+    if not isinstance(data, dict) or not data:
+        return "A valid JSON request body is required"
+
+    title = data.get("title")
+    description = data.get("description")
+
+    if not isinstance(title, str) or not title.strip():
+
+        return "Ticket title is required"
+
+    if not isinstance(description, str) or not description.strip():
+
+        return "Ticket description is required"
+
+    if len(title.strip()) > 150:
+
+        return "Ticket title cannot exceed 150 characters"
+
+    if len(description.strip()) > 5000:
+
+        return "Ticket description cannot exceed 5000 characters"
+
+    priority = data.get("priority")
+
+    if priority not in VALID_PRIORITIES:
+
+        return "Invalid ticket priority"
+
+    status = data.get("status")
+
+    if status not in VALID_STATUSES:
+
+        return "Invalid ticket status"
+
+    # Validate reporting user
+
+    user_id = data.get("user_id")
+
+    if type(user_id) is not int or user_id <= 0:
+
+        return "A valid user ID is required"
+
+    if User.get_by_id(user_id) is None:
+
+        return "Selected user does not exist"
+
+    # Validate asset
+
+    asset_id = data.get("asset_id")
+
+    if asset_id is not None:
+
+        if type(asset_id) is not int or asset_id <= 0:
+
+            return "Asset ID must be a positive integer"
+
+        if Asset.get_by_id(asset_id) is None:
+
+            return "Selected asset does not exist"
+
+    # Validate technician
+
+    technician_id = data.get("technician_id")
+
+    if technician_id is not None:
+
+        if type(technician_id) is not int or technician_id <= 0:
+
+            return "Technician ID must be a positive integer"
+
+        technician = User.get_by_id(technician_id)
+
+        if technician is None:
+
+            return "Selected technician does not exist"
+
+        if technician["role"] != "Technician":
+
+            return "Selected user is not a technician"
+
+    # Assigned or active tickets need a technician
+
+    if (
+        status in ["Assigned", "In Progress"]
+        and technician_id is None
+    ):
+
+        return "A technician is required for this ticket status"
+
+    return None
+
 
 # =========================
 # TICKETS WEB PAGE
@@ -13,6 +132,7 @@ def tickets_page():
 
     return render_template("tickets.html")
 
+
 # =========================
 # CREATE TICKET
 # =========================
@@ -20,61 +140,35 @@ def tickets_page():
 @ticket_routes.route("/tickets", methods=["POST"])
 def create_ticket():
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
 
-    if not data:
-        return jsonify({
-            "error": "Request body is required"
-        }), 400
+    if isinstance(data, dict):
 
-    title = data.get("title")
-    description = data.get("description")
-    priority = data.get("priority", "Medium")
-    status = data.get("status", "Open")
-    user_id = data.get("user_id")
-    asset_id = data.get("asset_id")
-    technician_id = data.get("technician_id")
+        data.setdefault("priority", "Medium")
 
-    if not title or not description or not user_id:
-        return jsonify({
-            "error": "Title, description and user_id are required"
-        }), 400
+        if "status" not in data:
 
-    valid_priorities = [
-        "Low",
-        "Medium",
-        "High",
-        "Critical"
-    ]
+            data["status"] = (
+                "Assigned"
+                if data.get("technician_id") is not None
+                else "Open"
+            )
 
-    if priority not in valid_priorities:
-        return jsonify({
-            "error": "Invalid ticket priority"
-        }), 400
+    error = validate_ticket_data(data)
 
-    valid_statuses = [
-        "Open",
-        "Assigned",
-        "In Progress",
-        "Resolved",
-        "Closed"
-    ]
-
-    if status not in valid_statuses:
-        return jsonify({
-            "error": "Invalid ticket status"
-        }), 400
+    if error:
+        return jsonify({"error": error}), 400
 
     try:
 
         ticket_id = Ticket.create(
-            title,
-            description,
-            priority,
-            status,
-            user_id,
-            asset_id,
-            technician_id
+            data["title"].strip(),
+            data["description"].strip(),
+            data["priority"],
+            data["status"],
+            data["user_id"],
+            data.get("asset_id"),
+            data.get("technician_id")
         )
 
         return jsonify({
@@ -85,12 +179,12 @@ def create_ticket():
     except sqlite3.IntegrityError:
 
         return jsonify({
-            "error": "Invalid user, asset or technician ID"
+            "error": "Invalid user, asset or technician relationship"
         }), 400
 
 
 # =========================
-# GET ALL TICKETS + SEARCH/FILTER
+# GET ALL TICKETS + FILTERS
 # =========================
 
 @ticket_routes.route("/tickets", methods=["GET"])
@@ -100,11 +194,17 @@ def get_tickets():
     priority = request.args.get("priority")
     user_id = request.args.get("user_id")
 
-    # Validate user_id
     if user_id:
 
         try:
+
             user_id = int(user_id)
+
+            if user_id <= 0:
+
+                return jsonify({
+                    "error": "user_id must be a positive integer"
+                }), 400
 
         except ValueError:
 
@@ -112,30 +212,13 @@ def get_tickets():
                 "error": "user_id must be a number"
             }), 400
 
-    # Validate status
-    valid_statuses = [
-        "Open",
-        "Assigned",
-        "In Progress",
-        "Resolved",
-        "Closed"
-    ]
-
-    if status and status not in valid_statuses:
+    if status and status not in VALID_STATUSES:
 
         return jsonify({
             "error": "Invalid ticket status"
         }), 400
 
-    # Validate priority
-    valid_priorities = [
-        "Low",
-        "Medium",
-        "High",
-        "Critical"
-    ]
-
-    if priority and priority not in valid_priorities:
+    if priority and priority not in VALID_PRIORITIES:
 
         return jsonify({
             "error": "Invalid ticket priority"
@@ -147,12 +230,9 @@ def get_tickets():
         user_id=user_id
     )
 
-    ticket_list = []
-
-    for ticket in tickets:
-        ticket_list.append(dict(ticket))
-
-    return jsonify(ticket_list), 200
+    return jsonify([
+        dict(ticket) for ticket in tickets
+    ]), 200
 
 
 # =========================
@@ -180,14 +260,6 @@ def get_ticket(ticket_id):
 @ticket_routes.route("/tickets/<int:ticket_id>", methods=["PUT"])
 def update_ticket(ticket_id):
 
-    data = request.get_json()
-
-    if not data:
-
-        return jsonify({
-            "error": "Request body is required"
-        }), 400
-
     ticket = Ticket.get_by_id(ticket_id)
 
     if ticket is None:
@@ -196,58 +268,24 @@ def update_ticket(ticket_id):
             "error": "Ticket not found"
         }), 404
 
-    title = data.get("title")
-    description = data.get("description")
-    priority = data.get("priority")
-    status = data.get("status")
-    user_id = data.get("user_id")
-    asset_id = data.get("asset_id")
-    technician_id = data.get("technician_id")
+    data = request.get_json(silent=True)
 
-    if not title or not description or not user_id:
+    error = validate_ticket_data(data)
 
-        return jsonify({
-            "error": "Title, description and user_id are required"
-        }), 400
-
-    valid_priorities = [
-        "Low",
-        "Medium",
-        "High",
-        "Critical"
-    ]
-
-    if priority not in valid_priorities:
-
-        return jsonify({
-            "error": "Invalid ticket priority"
-        }), 400
-
-    valid_statuses = [
-        "Open",
-        "Assigned",
-        "In Progress",
-        "Resolved",
-        "Closed"
-    ]
-
-    if status not in valid_statuses:
-
-        return jsonify({
-            "error": "Invalid ticket status"
-        }), 400
+    if error:
+        return jsonify({"error": error}), 400
 
     try:
 
         Ticket.update(
             ticket_id,
-            title,
-            description,
-            priority,
-            status,
-            user_id,
-            asset_id,
-            technician_id
+            data["title"].strip(),
+            data["description"].strip(),
+            data["priority"],
+            data["status"],
+            data["user_id"],
+            data.get("asset_id"),
+            data.get("technician_id")
         )
 
         return jsonify({
@@ -257,7 +295,7 @@ def update_ticket(ticket_id):
     except sqlite3.IntegrityError:
 
         return jsonify({
-            "error": "Invalid user, asset or technician ID"
+            "error": "Invalid user, asset or technician relationship"
         }), 400
 
 
