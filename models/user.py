@@ -5,6 +5,48 @@ from database.database import get_db_connection
 class User:
 
     # =========================
+    # ADMIN ACCOUNT PROTECTION
+    # =========================
+
+    @staticmethod
+    def protect_last_admin(connection, user_id):
+
+        account = connection.execute(
+            """
+            SELECT users.user_id
+            FROM users
+            JOIN user_credentials
+                ON users.user_id =
+                   user_credentials.user_id
+            WHERE users.user_id = ?
+              AND users.role = 'Admin'
+            """,
+            (user_id,)
+        ).fetchone()
+
+        if account is None:
+            return
+
+        count = connection.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM users
+            JOIN user_credentials
+                ON users.user_id =
+                   user_credentials.user_id
+            WHERE users.role = 'Admin'
+            """
+        ).fetchone()["count"]
+
+        if count <= 1:
+
+            raise ValueError(
+                "Cannot remove the last administrator "
+                "account with configured login credentials."
+            )
+
+
+    # =========================
     # CREATE USER
     # =========================
 
@@ -14,10 +56,14 @@ class User:
         connection = get_db_connection()
 
         try:
+
             cursor = connection.execute(
                 """
                 INSERT INTO users (
-                    name, email, department, role
+                    name,
+                    email,
+                    department,
+                    role
                 )
                 VALUES (?, ?, ?, ?)
                 """,
@@ -29,10 +75,13 @@ class User:
             return cursor.lastrowid
 
         except Exception:
+
             connection.rollback()
+
             raise
 
         finally:
+
             connection.close()
 
 
@@ -46,14 +95,17 @@ class User:
         connection = get_db_connection()
 
         try:
+
             return connection.execute(
                 """
-                SELECT * FROM users
+                SELECT *
+                FROM users
                 ORDER BY user_id DESC
                 """
             ).fetchall()
 
         finally:
+
             connection.close()
 
 
@@ -67,15 +119,18 @@ class User:
         connection = get_db_connection()
 
         try:
+
             return connection.execute(
                 """
-                SELECT * FROM users
+                SELECT *
+                FROM users
                 WHERE user_id = ?
                 """,
                 (user_id,)
             ).fetchone()
 
         finally:
+
             connection.close()
 
 
@@ -100,14 +155,28 @@ class User:
 
             existing_user = connection.execute(
                 """
-                SELECT role FROM users
+                SELECT role
+                FROM users
                 WHERE user_id = ?
                 """,
                 (user_id,)
             ).fetchone()
 
 
-            # Prevent invalid technician role changes
+            # Protect the last usable administrator
+            if (
+                existing_user is not None
+                and existing_user["role"] == "Admin"
+                and role != "Admin"
+            ):
+
+                User.protect_last_admin(
+                    connection,
+                    user_id
+                )
+
+
+            # Protect technician relationships
             if (
                 existing_user is not None
                 and existing_user["role"] == "Technician"
@@ -154,10 +223,13 @@ class User:
             connection.commit()
 
         except Exception:
+
             connection.rollback()
+
             raise
 
         finally:
+
             connection.close()
 
 
@@ -171,6 +243,16 @@ class User:
         connection = get_db_connection()
 
         try:
+
+            connection.execute("BEGIN IMMEDIATE")
+
+
+            # Protect administrator access
+            User.protect_last_admin(
+                connection,
+                user_id
+            )
+
 
             # Release assigned assets
             connection.execute(
@@ -210,7 +292,7 @@ class User:
             )
 
 
-            # Delete the user
+            # Delete user and associated credentials
             connection.execute(
                 """
                 DELETE FROM users
@@ -222,8 +304,11 @@ class User:
             connection.commit()
 
         except Exception:
+
             connection.rollback()
+
             raise
 
         finally:
+
             connection.close()

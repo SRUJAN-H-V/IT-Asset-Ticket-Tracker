@@ -128,3 +128,27 @@ CREATE TABLE IF NOT EXISTS user_credentials (
         REFERENCES users(user_id)
         ON DELETE CASCADE
 );
+
+-- =========================
+-- LOGIN RATE LIMITING
+-- =========================
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+    attempt_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    ip_address TEXT NOT NULL,
+    attempted_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_login_attempts_account
+ON login_attempts (
+    email,
+    ip_address,
+    attempted_at
+);
+
+CREATE INDEX IF NOT EXISTS idx_login_attempts_ip
+ON login_attempts (
+    ip_address,
+    attempted_at
+);

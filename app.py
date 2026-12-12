@@ -117,7 +117,10 @@ def protect_application():
     # Authentication
     if g.current_user is None:
 
-        if is_webpage:
+        if (
+            is_webpage
+            or request.endpoint == "auth_routes.logout"
+        ):
 
             return redirect("/login")
 

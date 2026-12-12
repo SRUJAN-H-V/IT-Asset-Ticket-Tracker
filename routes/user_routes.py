@@ -196,7 +196,10 @@ def update_user(user_id):
 # DELETE USER
 # =========================
 
-@user_routes.route("/users/<int:user_id>", methods=["DELETE"])
+@user_routes.route(
+    "/users/<int:user_id>",
+    methods=["DELETE"]
+)
 def delete_user(user_id):
 
     user = User.get_by_id(user_id)
@@ -207,8 +210,16 @@ def delete_user(user_id):
             "error": "User not found"
         }), 404
 
-    User.delete(user_id)
+    try:
 
-    return jsonify({
-        "message": "User deleted successfully"
-    }), 200
+        User.delete(user_id)
+
+        return jsonify({
+            "message": "User deleted successfully"
+        }), 200
+
+    except ValueError as error:
+
+        return jsonify({
+            "error": str(error)
+        }), 400

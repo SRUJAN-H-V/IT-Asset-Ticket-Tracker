@@ -58,6 +58,201 @@ async function loadUsers() {
 
 
 // =========================
+// PASSWORD MANAGEMENT
+// =========================
+
+const passwordDialog = document.getElementById(
+    "password-dialog"
+);
+
+const passwordForm = document.getElementById(
+    "password-form"
+);
+
+const passwordMessage = document.getElementById(
+    "password-message"
+);
+
+const savePasswordButton = document.getElementById(
+    "save-password-btn"
+);
+
+
+// =========================
+// OPEN PASSWORD DIALOG
+// =========================
+
+function openPasswordDialog(user) {
+
+    passwordForm.reset();
+
+    passwordMessage.textContent = "";
+
+    document.getElementById(
+        "password-user-id"
+    ).value = user.user_id;
+
+    document.getElementById(
+        "password-user-name"
+    ).textContent = `${user.name} - ${user.role}`;
+
+    passwordDialog.showModal();
+
+    document.getElementById(
+        "admin-password"
+    ).focus();
+}
+
+
+// =========================
+// CLOSE PASSWORD DIALOG
+// =========================
+
+document.getElementById(
+    "cancel-password-btn"
+).addEventListener("click", function() {
+
+    passwordDialog.close();
+
+});
+
+
+passwordDialog.addEventListener("close", function() {
+
+    passwordForm.reset();
+
+    passwordMessage.textContent = "";
+
+});
+
+
+// =========================
+// SAVE USER PASSWORD
+// =========================
+
+passwordForm.addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+
+        const userId = document.getElementById(
+            "password-user-id"
+        ).value;
+
+        const adminPassword = document.getElementById(
+            "admin-password"
+        ).value;
+
+        const password = document.getElementById(
+            "new-password"
+        ).value;
+
+        const confirmPassword = document.getElementById(
+            "confirm-password"
+        ).value;
+
+
+        passwordMessage.textContent = "";
+
+
+        if (
+            password.length < 12 ||
+            password.length > 128
+        ) {
+
+            passwordMessage.textContent =
+                "Password must contain 12-128 characters";
+
+            return;
+        }
+
+
+        if (password !== confirmPassword) {
+
+            passwordMessage.textContent =
+                "Passwords do not match";
+
+            return;
+        }
+
+
+        savePasswordButton.disabled = true;
+
+        savePasswordButton.textContent = "Saving...";
+
+
+        try {
+
+            const response = await fetch(
+
+                `/api/auth/users/${userId}/password`,
+
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        password: password,
+                        admin_password: adminPassword
+                    })
+                }
+            );
+
+
+            const result = await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.error ||
+                    "Failed to configure password"
+                );
+            }
+
+
+            passwordDialog.close();
+
+
+            if (result.requires_login) {
+
+                window.location.assign("/login");
+
+                return;
+            }
+
+
+            showMessage(
+                "Password configured successfully"
+            );
+
+        } catch (error) {
+
+            passwordMessage.textContent =
+                error.message;
+
+        } finally {
+
+            document.getElementById(
+                "admin-password"
+            ).value = "";
+
+            savePasswordButton.disabled = false;
+
+            savePasswordButton.textContent =
+                "Save Password";
+        }
+
+    }
+);
+
+
+// =========================
 // DISPLAY USERS
 // =========================
 
@@ -162,7 +357,23 @@ function displayUsers(users) {
         });
 
 
+        const passwordButton = document.createElement("button");
+
+        passwordButton.type = "button";
+
+        passwordButton.textContent = "Set Password";
+
+        passwordButton.className = "password-action-btn";
+
+        passwordButton.addEventListener("click", function() {
+
+            openPasswordDialog(user);
+
+        });
+
         actions.appendChild(editButton);
+
+        actions.appendChild(passwordButton);
 
         actions.appendChild(deleteButton);
 

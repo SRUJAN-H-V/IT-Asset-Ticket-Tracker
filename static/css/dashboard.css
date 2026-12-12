@@ -815,3 +815,85 @@ footer {
         padding: 20px;
     }
 }
+
+
+/* =========================
+   PASSWORD MANAGEMENT
+   ========================= */
+
+.password-action-btn {
+    background: #ede9fe;
+    color: #6d28d9;
+    border: 1px solid #ddd6fe;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-right: 6px;
+    cursor: pointer;
+}
+
+.password-action-btn:hover {
+    background: #ddd6fe;
+}
+
+#password-user-name {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.password-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.password-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.password-field input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.password-field input:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+#password-message {
+    color: #dc2626;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#save-password-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#save-password-btn:hover {
+    background: #1d4ed8;
+}
+
+#save-password-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+table:has(#users-table) {
+    min-width: 900px;
+}
