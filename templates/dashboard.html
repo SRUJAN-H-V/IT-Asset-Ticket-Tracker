@@ -35,9 +35,17 @@
                 <p>Dashboard</p>
             </div>
 
-            <div class="header-status">
-                System Dashboard
-            </div>
+            <div class="dashboard-header-actions">
+
+            <span id="last-updated">
+                Loading statistics...
+            </span>
+
+            <button type="button" id="refresh-dashboard-btn">
+                Refresh Dashboard
+            </button>
+
+        </div>
         </header>
 
 
@@ -124,7 +132,36 @@
 
         </section>
 
+        <!-- Visual Analytics -->
+        <section class="dashboard-section">
 
+            <h2>Visual Analytics</h2>
+
+            <div class="report-grid">
+
+                <div class="report-card">
+
+                    <h2>Asset Status Distribution</h2>
+
+                    <div id="asset-status-chart"
+                        class="status-chart">
+                    </div>
+
+                </div>
+
+                <div class="report-card">
+
+                    <h2>Ticket Status Distribution</h2>
+
+                    <div id="ticket-status-chart"
+                        class="status-chart">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
         <!-- Reports Section -->
         <section class="dashboard-section">
 

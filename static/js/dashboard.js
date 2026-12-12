@@ -93,17 +93,140 @@ function displayReport(tableId, data) {
 
 
 // =========================
+// RENDER STATUS CHART
+// =========================
+
+function renderStatusChart(elementId, items) {
+
+    const container = document.getElementById(elementId);
+
+    container.replaceChildren();
+
+
+    const total = items.reduce(
+
+        (sum, item) => sum + Number(item.value || 0),
+
+        0
+
+    );
+
+
+    // Empty chart message
+    if (total === 0) {
+
+        const message = document.createElement("p");
+
+        message.className = "chart-empty";
+
+        message.textContent = "No records available";
+
+        container.appendChild(message);
+
+        return;
+    }
+
+
+    // Generate chart rows
+    items.forEach(function(item) {
+
+        const percentage =
+            (Number(item.value || 0) / total) * 100;
+
+
+        const chartRow = document.createElement("div");
+
+        chartRow.className = "chart-row";
+
+
+        const header = document.createElement("div");
+
+        header.className = "chart-row-header";
+
+
+        const label = document.createElement("span");
+
+        label.textContent = item.label;
+
+
+        const count = document.createElement("span");
+
+        count.textContent =
+            `${item.value} (${percentage.toFixed(1)}%)`;
+
+
+        header.appendChild(label);
+
+        header.appendChild(count);
+
+
+        const track = document.createElement("div");
+
+        track.className = "chart-track";
+
+
+        const bar = document.createElement("div");
+
+        bar.className = "chart-bar";
+
+        bar.style.width = `${percentage}%`;
+
+        bar.style.backgroundColor = item.color;
+
+
+        track.appendChild(bar);
+
+
+        chartRow.appendChild(header);
+
+        chartRow.appendChild(track);
+
+
+        container.appendChild(chartRow);
+
+    });
+}
+
+
+// =========================
 // LOAD DASHBOARD
 // =========================
 
 async function loadDashboard() {
+
+    const refreshButton = document.getElementById(
+        "refresh-dashboard-btn"
+    );
+
+    const lastUpdated = document.getElementById(
+        "last-updated"
+    );
+
+
+    // Prevent overlapping refresh requests
+    if (refreshButton.disabled) {
+
+        return;
+    }
+
+
+    // Disable button while loading
+    refreshButton.disabled = true;
+
+    refreshButton.textContent = "Refreshing...";
+
 
     try {
 
         showDashboardMessage("");
 
 
-        const response = await fetch("/api/dashboard");
+        const response = await fetch("/api/dashboard", {
+
+            cache: "no-store"
+
+        });
+
 
         const data = await response.json();
 
@@ -201,6 +324,86 @@ async function loadDashboard() {
         );
 
 
+        // =========================
+        // ASSET STATUS CHART
+        // =========================
+
+        renderStatusChart("asset-status-chart", [
+
+            {
+                label: "Available",
+                value: data.assets.available,
+                color: "#059669"
+            },
+
+            {
+                label: "Assigned",
+                value: data.assets.assigned,
+                color: "#7c3aed"
+            },
+
+            {
+                label: "Under Repair",
+                value: data.assets.under_repair,
+                color: "#d97706"
+            },
+
+            {
+                label: "Retired",
+                value: data.assets.retired,
+                color: "#64748b"
+            }
+
+        ]);
+
+
+        // =========================
+        // TICKET STATUS CHART
+        // =========================
+
+        renderStatusChart("ticket-status-chart", [
+
+            {
+                label: "Open",
+                value: data.tickets.open,
+                color: "#2563eb"
+            },
+
+            {
+                label: "Assigned",
+                value: data.tickets.assigned,
+                color: "#7c3aed"
+            },
+
+            {
+                label: "In Progress",
+                value: data.tickets.in_progress,
+                color: "#d97706"
+            },
+
+            {
+                label: "Resolved",
+                value: data.tickets.resolved,
+                color: "#059669"
+            },
+
+            {
+                label: "Closed",
+                value: data.tickets.closed,
+                color: "#64748b"
+            }
+
+        ]);
+
+
+        // =========================
+        // LAST UPDATED TIMESTAMP
+        // =========================
+
+        lastUpdated.textContent =
+            "Updated: " + new Date().toLocaleTimeString();
+
+
     } catch (error) {
 
         console.error(
@@ -208,13 +411,36 @@ async function loadDashboard() {
             error
         );
 
+
         showDashboardMessage(
+
             "Unable to load dashboard statistics. " +
-            "Please refresh the page and try again."
+            "Please refresh the dashboard and try again."
+
         );
+
+
+        lastUpdated.textContent = "Refresh failed";
+
+
+    } finally {
+
+        // Re-enable button even if an error occurs
+        refreshButton.disabled = false;
+
+        refreshButton.textContent = "Refresh Dashboard";
 
     }
 }
+
+
+// =========================
+// REFRESH BUTTON EVENT
+// =========================
+
+document
+    .getElementById("refresh-dashboard-btn")
+    .addEventListener("click", loadDashboard);
 
 
 // =========================

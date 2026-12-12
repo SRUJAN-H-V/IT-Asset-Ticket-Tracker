@@ -604,3 +604,214 @@ footer {
         transform: none;
     }
 }
+
+
+
+/* =========================
+   CONFIRMATION DIALOG
+   ========================= */
+
+.confirmation-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(440px, calc(100% - 32px));
+    max-height: calc(100vh - 32px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 0;
+    color: var(--text);
+    background: #ffffff;
+    box-shadow: 0 25px 60px #00000030;
+}
+
+.confirmation-dialog::backdrop {
+    background: #0f172a80;
+    backdrop-filter: blur(3px);
+}
+
+.confirmation-content {
+    padding: 28px;
+}
+
+.confirmation-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 18px;
+}
+
+.confirmation-content h2 {
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.confirmation-message {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.confirmation-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.confirmation-actions button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.confirmation-cancel {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.confirmation-cancel:hover {
+    background: #cbd5e1;
+}
+
+.confirmation-delete {
+    background: #dc2626;
+    color: white;
+}
+
+.confirmation-delete:hover {
+    background: #b91c1c;
+}
+
+
+/* =========================
+   USER ROLE BADGES
+   ========================= */
+
+.role-badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.role-employee {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.role-technician {
+    background: #d1fae5;
+    color: #047857;
+}
+
+.role-admin {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+
+/* =========================
+   DASHBOARD CHARTS
+   ========================= */
+
+.status-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.chart-row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #475569;
+}
+
+.chart-row-header span:last-child {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-track {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.chart-bar {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.chart-empty {
+    padding: 24px 0;
+    text-align: center;
+    color: #64748b;
+}
+
+
+/* =========================
+   DASHBOARD REFRESH
+   ========================= */
+
+.dashboard-header-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+#last-updated {
+    font-size: 12px;
+    color: #64748b;
+}
+
+#refresh-dashboard-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#refresh-dashboard-btn:hover {
+    background: #1d4ed8;
+}
+
+#refresh-dashboard-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@media (max-width: 600px) {
+
+    .dashboard-header-actions {
+        align-items: flex-start;
+    }
+
+    .confirmation-content {
+        padding: 20px;
+    }
+}

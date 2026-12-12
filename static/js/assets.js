@@ -252,11 +252,29 @@ function displayAssets(assets) {
         ];
 
 
-        values.forEach(function(value) {
+        values.forEach(function(value, index) {
 
             const cell = document.createElement("td");
 
-            cell.textContent = value ?? "-";
+            if (index === 7) {
+
+                const badge = document.createElement("span");
+
+                badge.textContent = value;
+
+                badge.className =
+                    "status-badge status-" +
+                    String(value)
+                        .toLowerCase()
+                        .replace(/\s+/g, "-");
+
+                cell.appendChild(badge);
+
+            } else {
+
+                cell.textContent = value ?? "-";
+
+            }
 
             row.appendChild(cell);
 
@@ -672,7 +690,7 @@ async function editAsset(assetId) {
 
 async function deleteAsset(assetId) {
 
-    const confirmed = confirm(
+    const confirmed = await confirmDeletion(
 
         "Are you sure you want to delete this asset?\n\n" +
         "Related tickets will remain, but their asset reference " +

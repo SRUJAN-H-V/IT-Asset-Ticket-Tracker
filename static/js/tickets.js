@@ -284,6 +284,7 @@ function displayTickets(tickets) {
         cell.style.textAlign = "center";
 
         row.appendChild(cell);
+
         table.appendChild(row);
 
         return;
@@ -295,11 +296,17 @@ function displayTickets(tickets) {
         const row = document.createElement("tr");
 
 
-        row.appendChild(createCell(ticket.ticket_id));
+        row.appendChild(
+            createCell(ticket.ticket_id)
+        );
 
-        row.appendChild(createCell(ticket.title));
+        row.appendChild(
+            createCell(ticket.title)
+        );
 
-        row.appendChild(createCell(ticket.description));
+        row.appendChild(
+            createCell(ticket.description)
+        );
 
         row.appendChild(
             createBadgeCell(ticket.priority, "priority")
@@ -322,14 +329,17 @@ function displayTickets(tickets) {
         );
 
 
-        // Actions
+        // Actions column
         const actions = document.createElement("td");
 
 
+        // Edit button
         const editButton = document.createElement("button");
 
         editButton.type = "button";
+
         editButton.textContent = "Edit";
+
         editButton.className = "edit-ticket-btn";
 
         editButton.addEventListener("click", function() {
@@ -339,10 +349,13 @@ function displayTickets(tickets) {
         });
 
 
+        // Delete button
         const deleteButton = document.createElement("button");
 
         deleteButton.type = "button";
+
         deleteButton.textContent = "Delete";
+
         deleteButton.className = "delete-ticket-btn";
 
         deleteButton.addEventListener("click", function() {
@@ -353,6 +366,7 @@ function displayTickets(tickets) {
 
 
         actions.appendChild(editButton);
+
         actions.appendChild(deleteButton);
 
         row.appendChild(actions);
@@ -466,6 +480,7 @@ ticketForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
+
     const ticketId =
         document.getElementById("edit_ticket_id").value;
 
@@ -512,7 +527,7 @@ ticketForm.addEventListener("submit", async function(event) {
     };
 
 
-    // Required fields
+    // Required field validation
     if (
         !ticketData.title ||
         !ticketData.description ||
@@ -680,18 +695,21 @@ async function editTicket(ticketId) {
 
 async function deleteTicket(ticketId) {
 
-    const confirmed = confirm(
-
-        "Are you sure you want to delete this ticket?"
-
-    );
-
-    if (!confirmed) {
-        return;
-    }
-
-
     try {
+
+        // Custom confirmation dialog
+        const confirmed = await confirmDeletion(
+
+            "Are you sure you want to delete this ticket?\n\n" +
+            "This action cannot be undone."
+
+        );
+
+        if (!confirmed) {
+
+            return;
+        }
+
 
         await apiRequest(`/tickets/${ticketId}`, {
 
@@ -732,6 +750,7 @@ async function deleteTicket(ticketId) {
 function resetForm() {
 
     ticketForm.reset();
+
 
     document.getElementById("edit_ticket_id").value = "";
 

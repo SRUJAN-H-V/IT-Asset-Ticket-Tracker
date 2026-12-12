@@ -99,11 +99,27 @@ function displayUsers(users) {
             user.role
         ];
 
-        values.forEach(function(value) {
+        values.forEach(function(value, index) {
 
             const cell = document.createElement("td");
 
-            cell.textContent = value;
+            if (index === 4) {
+
+                const badge = document.createElement("span");
+
+                badge.textContent = value;
+
+                badge.className =
+                    "role-badge role-" +
+                    String(value).toLowerCase();
+
+                cell.appendChild(badge);
+
+            } else {
+
+                cell.textContent = value ?? "-";
+
+            }
 
             row.appendChild(cell);
 
@@ -422,7 +438,7 @@ async function editUser(userId) {
 
 async function deleteUser(userId) {
 
-    const confirmed = confirm(
+    const confirmed = await confirmDeletion(
 
         "Are you sure you want to delete this user?\n\n" +
         "Deleting this user will also delete their submitted tickets " +
