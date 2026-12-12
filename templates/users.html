@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -20,6 +21,7 @@
 
     <div class="dashboard-container">
 
+        <!-- Header -->
         <div class="dashboard-header">
             <div>
                 <h1>Users</h1>
@@ -27,9 +29,112 @@
             </div>
         </div>
 
+
+        <!-- Add / Edit User -->
+        <section class="report-card">
+
+            <h2 id="form-heading">Add New User</h2>
+
+            <form id="user-form">
+
+                <input type="hidden" id="edit_user_id">
+
+                <div class="form-grid">
+
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Full Name"
+                        minlength="2"
+                        aria-label="Full name"
+                        required
+                    >
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Email Address"
+                        aria-label="Email address"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        id="department"
+                        placeholder="Department"
+                        aria-label="Department"
+                        required
+                    >
+
+                    <select id="role" aria-label="Role" required>
+
+                        <option value="">Select Role</option>
+
+                        <option value="Employee">
+                            Employee
+                        </option>
+
+                        <option value="Technician">
+                            Technician
+                        </option>
+
+                        <option value="Admin">
+                            Admin
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <button type="submit" id="submit-user-btn">
+                    Add User
+                </button>
+
+                <button type="button" id="cancel-edit-btn" hidden>
+                    Cancel Edit
+                </button>
+
+            </form>
+
+            <p id="user-message" role="status"></p>
+
+        </section>
+
+
+        <!-- User List -->
         <section class="report-card">
 
             <h2>User List</h2>
+
+            <!-- Search and Filters -->
+            <div class="ticket-filters">
+
+                <input
+                    type="text"
+                    id="user-search"
+                    placeholder="Search users..."
+                    aria-label="Search users"
+                >
+
+                <select id="role-filter" aria-label="Filter by role">
+
+                    <option value="">All Roles</option>
+
+                    <option value="Employee">
+                        Employee
+                    </option>
+
+                    <option value="Technician">
+                        Technician
+                    </option>
+
+                    <option value="Admin">
+                        Admin
+                    </option>
+
+                </select>
+
+            </div>
 
             <table>
 
@@ -40,6 +145,7 @@
                         <th>Email</th>
                         <th>Department</th>
                         <th>Role</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
 
