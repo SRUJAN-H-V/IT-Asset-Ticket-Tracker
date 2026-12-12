@@ -1,11 +1,14 @@
 
-from flask import Flask, jsonify
+import os
+import sqlite3
+
+from flask import Flask, jsonify, redirect
+
 from database.database import initialize_database
 from routes.user_routes import user_routes
 from routes.asset_routes import asset_routes
 from routes.ticket_routes import ticket_routes
 from routes.dashboard_routes import dashboard_routes
-import sqlite3
 
 
 app = Flask(__name__)
@@ -64,7 +67,7 @@ def handle_database_error(error):
 @app.route("/")
 def home():
 
-    return "IT Asset & Ticket Tracker is running!"
+    return redirect("/dashboard")
 
 
 # =========================
@@ -75,4 +78,12 @@ if __name__ == "__main__":
 
     initialize_database()
 
-    app.run(debug=True)
+    debug_mode = (
+        os.getenv("FLASK_DEBUG", "0") == "1"
+    )
+
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=debug_mode
+    )

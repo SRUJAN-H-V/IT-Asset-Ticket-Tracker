@@ -147,7 +147,15 @@ class AppTests(unittest.TestCase):
 
         response = self.client.get("/")
 
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            response.headers["Location"].endswith("/dashboard")
+        )
+
+        response = self.client.get("/", follow_redirects=True)
+
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.request.path, "/dashboard")
 
 
     def test_all_webpages(self):
